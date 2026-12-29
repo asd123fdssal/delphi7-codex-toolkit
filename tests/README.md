@@ -4,7 +4,7 @@ Use Windows, PowerShell 7.4+ and Python 3.13+. The suites use original synthetic
 
 | Suite | Cases | Scope |
 |---|---:|---|
-| Static inspection | 90 | Encoding, compatibility and PAS-DFM checks; JSON, process exits and input hashes |
+| Static inspection | 106 | Encoding, compatibility and PAS-DFM checks; JSON, process exits and input hashes |
 | Project analysis | 40 | Dependency candidates, external registration and CFG/DOF diagnostics; one optional frozen-baseline comparison may be skipped when that baseline is unavailable |
 | Skill closure | 16 | Actual protected module and native path checks over separate synthetic copies; fixed mapping, relative links, anchors and rejection cases |
 | Release inventory | 11 | Synthetic inventory consistency and rejection cases; test-specific mocks are not runtime/host qualification |
@@ -32,3 +32,5 @@ Python suites use the standard-library unittest runner and preserve the distinct
 The local 1.1.0 work also includes 32 cross-version lifecycle checks using a synthetic Home, covering backup/update/restore/removal. This is separate lifecycle evidence, not an actual-user upgrade or a claim that the public closure suite exercises those operations. No actual-user installation/update or Delphi compilation was performed for this release. The 28 documented Pascal example blocks have declaration/static review only.
 
 The development repository includes `.github/workflows/public-checks.yml`; the distribution ZIP deliberately excludes CI configuration. Public tests remain in both layouts. Corresponding commands were checked locally; no GitHub-hosted workflow run or full workflow-parser validation was performed. Preserve first failures and retained evidence rather than turning unexecuted, skipped or blocked work into passes.
+
+Follow-up evidence reuses unaffected earlier passes and executes new and directly affected cases only. Filtered runs are subsets, not a new full-suite pass or compiler/form-loading proof.

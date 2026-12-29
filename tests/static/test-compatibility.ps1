@@ -1,5 +1,6 @@
 param(
     [string]$ToolkitRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')),
+    [string[]]$CaseName = @(),
     [string]$EvidenceDirectory = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) ('Temp/toolkit-compat-' + [guid]::NewGuid().ToString('N')))
 )
 Set-StrictMode -Version Latest
@@ -11,6 +12,14 @@ $fixtureRoot = Join-Path $EvidenceDirectory 'fixtures'
 $null = [IO.Directory]::CreateDirectory($fixtureRoot)
 $checker = Join-Path $ToolkitRoot 'stacks/delphi7/scripts/check-compatibility.ps1'
 $cases = @(
+    @{name='nested-exit-unrelated-global'; text='program Sample; procedure Outer; procedure Exit(Value: Integer); begin end; begin Exit(1); end; function F: Integer; begin Exit(1); end; begin end.'; exit=3; codes=@('ExitValue'); confidence='unknown'; count=2},
+    @{name='directive-parameter-groups'; text='program Sample; procedure Work(A: Integer; B: Integer); inline; begin end; begin end.'; exit=1; codes=@('ModernDirective'); count=1},
+    @{name='directive-balanced-default'; text='program Sample; procedure Work(A: Integer; B: Integer = (1)); stdcall; inline; begin end; begin end.'; exit=1; codes=@('ModernDirective'); count=1},
+    @{name='directive-parameter-groups-d7'; text='program Sample; procedure Work(A: Integer; B: Integer); stdcall; begin end; begin end.'; exit=0; codes=@(); count=0},
+    @{name='directive-comment-string'; text="program Sample; procedure Work(A: Integer; B: Integer); { inline; } begin S := 'inline;'; end; begin end."; exit=0; codes=@(); count=0},
+    @{name='method-exit-global-call'; text='program Sample; type TWorker = class procedure Exit(Value: Integer); end; procedure TWorker.Exit(Value: Integer); begin end; function F: Integer; begin Exit(1); end; begin end.'; exit=3; codes=@('ExitValue'); confidence='unknown'; count=1},
+    @{name='method-exit-own-call'; text='program Sample; type TWorker = class procedure Exit(Value: Integer); procedure Run; end; procedure TWorker.Exit(Value: Integer); begin end; procedure TWorker.Run; begin Exit(1); end; begin end.'; exit=3; codes=@('ExitValue'); confidence='unknown'; count=1},
+    @{name='method-exit-qualified-call'; text='program Sample; type TWorker = class procedure Exit(Value: Integer); end; procedure TWorker.Exit(Value: Integer); begin end; begin Worker.Exit(1); end.'; exit=0; codes=@(); count=0},
     @{name='ordinary-members'; text='program Sample; begin N := Data.Count; V := Data.Value; System.Move(A,B,1); end.'; exit=0; codes=@()},
     @{name='comparison-not-generic'; text='program Sample; begin if (A < B) and (C > D) then X := 1; if A < B then if C > D then X := 2; end.'; exit=0; codes=@()},
     @{name='masked-content'; text="program Sample; begin S := 'TThread.Queue Exit(1) UnicodeString'; { strict private } (* class helper *) // for X in Y`r`nend."; exit=0; codes=@()},
@@ -33,7 +42,7 @@ $cases = @(
     @{name='namespace-unit'; text='program Sample; uses System.SysUtils, Vcl.Forms, Winapi.Windows, Data.DB, FMX.Types; begin end.'; exit=1; codes=@('ModernUnit')},
     @{name='api-names-unresolved'; text='program Sample; var S: UnicodeString; B: TStringBuilder; E: TEncoding; begin TTask.Run(P); TParallel.For(0,1,P); TThread.Queue(nil,P); TThread.ForceQueue(nil,P); TThread.CreateAnonymousThread(P); TThread.Start; TFile.ReadAllText(P); TPath.Combine(A,B); TDirectory.Exists(P); end.'; exit=3; codes=@('ModernApi'); confidence='suspect'},
     @{name='local-compatibility-types'; text='program Sample; type UnicodeString = WideString; TEncoding = class end; TStringBuilder = class end; TThread = class class procedure Queue; end; begin TThread.Queue; end.'; exit=0; codes=@()},
-    @{name='local-names-and-members'; text='program Sample; var TTask, TParallel: Integer; procedure Exit(Value: Integer); begin end; begin Obj.TEncoding; Exit(1); end.'; exit=0; codes=@()},
+    @{name='local-names-and-members'; text='program Sample; var TTask, TParallel: Integer; procedure Exit(Value: Integer); begin end; begin Obj.TEncoding; Exit(1); end.'; exit=3; codes=@('ExitValue'); confidence='unknown'; count=1},
     @{name='compatible-synchronize'; text='program Sample; begin TThread.Synchronize(nil, Work); end.'; exit=0; codes=@()},
     @{name='modern-synchronize'; text='program Sample; begin TThread.Synchronize(nil, procedure begin end); end.'; exit=1; codes=@('AnonymousMethod')},
     @{name='conditional-uncertain'; text='program Sample; {$IFDEF MODERN} begin Exit(1); for Item in Items do Use(Item); {$ELSE} begin {$ENDIF} end.'; exit=3; codes=@('ExitValue','ForIn'); confidence='unknown'},
@@ -42,6 +51,10 @@ $cases = @(
     @{name='line-column'; text="program Sample;`r`nfunction F: Integer;`r`nbegin`r`n  Exit(1);`r`nend;`r`nbegin end."; exit=1; codes=@('ExitValue'); line=4; column=3},
     @{name='malformed-token'; text="program Sample; begin S := 'unterminated; end."; exit=3; codes=@('MalformedToken')}
 )
+if ($CaseName.Count) {
+    foreach ($name in $CaseName) { if ($name -notin $cases.name) { throw "UnknownCase: $name" } }
+    $cases=@($cases | Where-Object name -In $CaseName)
+}
 $results = [Collections.Generic.List[object]]::new()
 foreach ($case in $cases) {
     $path = Join-Path $fixtureRoot ($case.name + '.dpr')

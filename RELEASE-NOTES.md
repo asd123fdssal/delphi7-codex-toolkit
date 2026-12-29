@@ -6,6 +6,8 @@ This release provides Delphi 7 guidance, protected inspection, explicit project 
 
 ## Changes in 1.1.0
 
+- Follow-up static fixes handle multi-group routine directives and scope-sensitive Exit calls; DFM checks distinguish qualified event types, local type aliases and abbreviated method implementations. Unresolved types or scopes remain unknown; no Delphi execution is inferred.
+
 - Project inspection distinguishes local, registered RTL/VCL, declared external/third-party, unresolved, ambiguous and conflicting candidates. Explicit registrations pin only the listed files; provenance fields remain caller assertions, not authenticated vendor origin or actual compiler-selection evidence. See [project analysis](docs/user/project-analysis.md) ([한국어](docs/user/project-analysis.ko.md)).
 - CFG/DOF diagnostics retain more IDE, runtime/debug and compiler-affecting settings. Strict build preparation and its refusal conditions are unchanged; inspection does not authorize compilation.
 - Twelve Skills and five references retain the seventeen-file installation mapping. The references add 28 original Pascal example blocks with on-demand links and bounded anchor validation. The [example index](docs/example-index.md) identifies prerequisites and limits; all examples remain declaration/static review only, with no compilation or execution.

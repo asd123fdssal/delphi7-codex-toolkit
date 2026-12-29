@@ -52,13 +52,16 @@ function Get-DfmVisibility([string]$Body,[int]$Index) {
     if($sections.Count){return $sections[$sections.Count-1].Value.ToLowerInvariant()}
     return 'published'
 }
-function Get-DfmSignature([string]$Parameters) {
+function Get-DfmSignature([string]$Parameters,[bool]$NormalizeSystemObject=$false) {
     $result=[Collections.Generic.List[string]]::new()
     $body=$Parameters.Trim().TrimStart('(').TrimEnd(')')
     if(!$body){return ''}
     foreach($part in $body.Split(';')){
         if($part -notmatch '^\s*(?:(var|const|out)\s+)?([\w,\s]+)\s*:\s*([\w.]+)\s*$'){return '?'}
         $modifier=[string]$Matches[1];$names=$Matches[2];$type=$Matches[3].ToLowerInvariant()
+        # System is a unit qualifier in D7, not a later dotted unit namespace.
+        # Do not erase arbitrary qualifiers or a locally shadowed TObject name.
+        if($NormalizeSystemObject -and $type -ceq 'system.tobject'){$type='tobject'}
         foreach($name in $names.Split(',')){$result.Add(($modifier.ToLowerInvariant()+':'+$type))}
     }
     return $result -join ';'
@@ -133,9 +136,13 @@ Invoke-Check check-dfm {
         Add-Issue MissingFormClass $classKind $pas.info.file;return
     }
     $ancestor=$decl.Groups[1].Value;$body=$decl.Groups[2].Value
+    # Aliases also redefine familiar VCL names. A declaration-name inventory is
+    # conservative: it does not resolve aliases or authenticate imported units.
+    $localDeclarations=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach($local in [regex]::Matches($pas.mask,'(?i)\b([A-Za-z_]\w*)\s*=(?!=)')){$null=$localDeclarations.Add($local.Groups[1].Value)}
     $ancestors=@{}
     foreach($typeDecl in [regex]::Matches($pas.mask,'(?i)\b(\w+)\s*=\s*class\s*\(\s*([\w.]+)')){$ancestors[$typeDecl.Groups[1].Value]=$typeDecl.Groups[2].Value.Split('.')[-1]}
-    $inherited=$objects[0].kind -ne 'object' -or $ancestor -notin 'TForm','TDataModule' -or $ancestors.ContainsKey($ancestor)
+    $inherited=$objects[0].kind -ne 'object' -or $ancestor -notin 'TForm','TDataModule' -or $localDeclarations.Contains($ancestor)
     if($inherited){Add-Issue AncestorOrFrame unknown $pas.info.file}
     if($body -match '(?i)\b(record|object|class|interface)\b'){
         Add-Issue PascalClassStructureUnconfirmed unknown $pas.info.file;return
@@ -169,7 +176,7 @@ Invoke-Check check-dfm {
             # Unresolved aliases/subclasses are not definite type errors. Common VCL leaves
             # can be distinguished only when neither name is locally redefined.
             $leaves=@('TButton','TEdit','TLabel','TMemo','TPanel','TTimer','TCheckBox','TRadioButton','TListBox','TComboBox','TImage')
-            $typeKind=if($fieldType -in $leaves -and $actualType -in $leaves -and !$ancestors.ContainsKey($fieldType) -and !$ancestors.ContainsKey($actualType)){$findingKind}else{'unknown'}
+            $typeKind=if($fieldType -in $leaves -and $actualType -in $leaves -and !$localDeclarations.Contains($fieldType) -and !$localDeclarations.Contains($actualType)){$findingKind}else{'unknown'}
             Add-Issue ComponentNotMatched $typeKind $src.info.file $o.line
             Add-Issue ComponentTypeMismatch $typeKind $src.info.file $o.line
         }elseif($field.visibility -ne 'published'){Add-Issue VisibilityUnconfirmed unknown $src.info.file $o.line}
@@ -200,18 +207,22 @@ Invoke-Check check-dfm {
             Add-Issue HandlerImplementationMissing $findingKind $src.info.file $event.line
         }
         if($method.visibility -ne 'published'){Add-Issue VisibilityUnconfirmed unknown $src.info.file $event.line}
-        $signature=Get-DfmSignature $method.parameters
-        $implementedSignature=Get-DfmSignature $impl[0].Groups[2].Value
-        if($signature -ne '?' -and $implementedSignature -ne '?' -and $signature -ine $implementedSignature){Add-Issue HandlerSignatureMismatch $findingKind $src.info.file $event.line}
+        $normalizeSystemObject=!$localDeclarations.Contains('TObject')
+        $signature=Get-DfmSignature $method.parameters $normalizeSystemObject
+        # An absent implementation list inherits the class declaration. An
+        # explicitly supplied list must still be compared, including modifiers.
+        $implementedSignature=if($impl[0].Groups[2].Success){Get-DfmSignature $impl[0].Groups[2].Value $normalizeSystemObject}else{$signature}
+        $signatureKind=if((!$normalizeSystemObject -and ($signature+';'+$implementedSignature) -match ':(?:system\.)?tobject(?:;|$)') -or ($signature+';'+$implementedSignature) -match ':\w+(?:\.\w+)+(?:;|$)'){'unknown'}else{$findingKind}
+        if($method.kind -ine $impl[0].Groups[1].Value -or ($signature -ne '?' -and $implementedSignature -ne '?' -and $signature -ine $implementedSignature)){Add-Issue HandlerSignatureMismatch $signatureKind $src.info.file $event.line}
         # Restrict known VCL signatures to events on a directly derived TForm root.
-        if($event.component -eq 0 -and $ancestor -ieq 'TForm' -and !$ancestors.ContainsKey('TForm')){
+        if($event.component -eq 0 -and $ancestor -ieq 'TForm' -and !$localDeclarations.Contains('TForm')){
             $expected=switch($event.property.ToLowerInvariant()){
                 'onclosequery' {':tobject;var:boolean'}
                 'onclose' {':tobject;var:tcloseaction'}
                 {$_ -in 'oncreate','ondestroy','onshow','onhide','onactivate','ondeactivate','onresize','onclick','ondblclick'} {':tobject'}
                 default {$null}
             }
-            if($expected -and $signature -ne '?' -and ($signature -ine $expected -or $method.kind -ine 'procedure')){Add-Issue EventSignatureMismatch $findingKind $src.info.file $event.line}
+            if($expected -and $signature -ne '?' -and ($signature -ine $expected -or $method.kind -ine 'procedure')){Add-Issue EventSignatureMismatch $signatureKind $src.info.file $event.line}
         }
     }
 }

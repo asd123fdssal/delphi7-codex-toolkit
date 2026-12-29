@@ -27,10 +27,10 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "464bbb5f80001f1e1a4d6d3ae42e88be6dafae6836daf74e8dc9497055579b7f",
-      "byteLength": 3202,
+      "sha256": "7ed732412b931e82b58c5606a193c307e4012379b4b1fbf9cb76a3d0bc4b281a",
+      "byteLength": 3479,
       "license": "MIT",
-      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
+      "basis": "Reviewed original static diagnosis follow-up, synthetic regressions or maintenance notes; owner-authorized MIT; no third-party source copied."
     },
     {
       "path": "LICENSE",
@@ -62,10 +62,10 @@
     },
     {
       "path": "RELEASE-NOTES.md",
-      "sha256": "bbb08e3173a129d3ed3876beab413b57b8a4bfb9b602e08c4d49273e7c6849c3",
-      "byteLength": 4122,
+      "sha256": "ea475c2d7babeba4324aa7268f084c5d18df036b9fa10831649ccbedf737691c",
+      "byteLength": 4399,
       "license": "MIT",
-      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
+      "basis": "Reviewed original static diagnosis follow-up, synthetic regressions or maintenance notes; owner-authorized MIT; no third-party source copied."
     },
     {
       "path": "Toolkit.ps1",
@@ -496,17 +496,17 @@
     },
     {
       "path": "stacks/delphi7/scripts/check-compatibility.ps1",
-      "sha256": "6a759e59347712e3bab6ed3a7657dd2edbbaad2d9c116b344f7516b90030dc7a",
-      "byteLength": 10901,
+      "sha256": "d0481e4984189d348e4847f2531d4d13d38b37e0d3907ca024dc9de1b9be96c2",
+      "byteLength": 11583,
       "license": "MIT",
-      "basis": "Owner-authorized original Toolkit v1.0.2 static analysis and public regression maintenance; MIT grant retained."
+      "basis": "Reviewed original static diagnosis follow-up, synthetic regressions or maintenance notes; owner-authorized MIT; no third-party source copied."
     },
     {
       "path": "stacks/delphi7/scripts/check-dfm.ps1",
-      "sha256": "b6ffcbc17bb805071c0c31f13ff69c1d5d391cb47bcf44ca5a786c28142b8d57",
-      "byteLength": 13895,
+      "sha256": "37685dffcf6de0c8bc413a84637d3193f05354d937d48e17b3a82ced363d8c57",
+      "byteLength": 15217,
       "license": "MIT",
-      "basis": "Owner-authorized original Toolkit v1.0.2 static analysis and public regression maintenance; MIT grant retained."
+      "basis": "Reviewed original static diagnosis follow-up, synthetic regressions or maintenance notes; owner-authorized MIT; no third-party source copied."
     },
     {
       "path": "stacks/delphi7/scripts/check-encoding.ps1",
@@ -671,10 +671,10 @@
     },
     {
       "path": "tests/README.md",
-      "sha256": "ab0c68a7153e3fd9cc6abf4ef2636010b0168f995da7ffc79793c5f6a8bd10d2",
-      "byteLength": 3781,
+      "sha256": "28e800c75e4a748dc1f64189cb0daec2c135afa743ba895c61b612a1d83cae24",
+      "byteLength": 3971,
       "license": "MIT",
-      "basis": "Original inspection/configuration and regression maintenance; no compiler execution or third-party implementation added. Owner-authorized MIT grant retained."
+      "basis": "Reviewed original static diagnosis follow-up, synthetic regressions or maintenance notes; owner-authorized MIT; no third-party source copied."
     },
     {
       "path": "tests/lifecycle/test-skill-closure.ps1",
@@ -713,17 +713,17 @@
     },
     {
       "path": "tests/static/test-compatibility.ps1",
-      "sha256": "7d226d1a339a24aa060440a45f81decb6e1379b021866ae7b35baa9757933240",
-      "byteLength": 9853,
+      "sha256": "e3c1268f92ca1df3a644f102122e7237ca9aec0c31229c5f88d3283dc669ff66",
+      "byteLength": 11906,
       "license": "MIT",
-      "basis": "New original v1.0.2 synthetic regression or documentation under owner-authorized MIT; no third-party project content."
+      "basis": "Reviewed original static diagnosis follow-up, synthetic regressions or maintenance notes; owner-authorized MIT; no third-party source copied."
     },
     {
       "path": "tests/static/test-dfm.ps1",
-      "sha256": "452cf82b7573a7a3dc6a09ca18f36703447468d55dd461a1865f295952e6fab5",
-      "byteLength": 11906,
+      "sha256": "8d95a05da1d5600b85578bb93b4adf8ec91f1e4be970dcd5428cdb4f7eb39d0c",
+      "byteLength": 13751,
       "license": "MIT",
-      "basis": "New original v1.0.2 synthetic regression or documentation under owner-authorized MIT; no third-party project content."
+      "basis": "Reviewed original static diagnosis follow-up, synthetic regressions or maintenance notes; owner-authorized MIT; no third-party source copied."
     },
     {
       "path": "tests/static/test-encoding.ps1",

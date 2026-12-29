@@ -138,6 +138,16 @@ Add-Case 'empty-value-boundary' ($simple.Replace('  object Button1',"  Caption =
 Add-Case 'unfinished-string-concatenation' ($simple.Replace('  object Button1',"  Caption = 'x' +`n  object Button1")) $pas 3 @('ComplexDfm') @() 0 0
 Add-Case 'included-root-uncertain' $simple ($pas.Replace('interface',"interface`n{`$I rootclass.inc}").Replace('TSample = class','TOther = class')) 3 @('ConditionalOrInclude','MissingFormClass') @() 1 1
 
+# Direct declaration-context regressions; these cases do not compile or load forms.
+$rootEvent="object Sample: TSample`n  OnCreate = Button1Click`nend"
+Add-Case 'qualified-root-event-parameter' $rootEvent ($pas.Replace('Sender: TObject','Sender: System.TObject')) 0 @() @('EventSignatureMismatch','HandlerSignatureMismatch') 0 1
+Add-Case 'local-component-type-alias' ($simple.Replace('Button1: TButton','Button1: TEdit')) ($pas.Replace("type`n", "type`n  TButton = StdCtrls.TEdit;`n")) 3 @('ComponentTypeMismatch') @() 1 1
+Add-Case 'abbreviated-handler-implementation' $rootEvent ($pas.Replace('TSample.Button1Click(Sender: TObject)','TSample.Button1Click')) 0 @() @('HandlerSignatureMismatch') 0 1
+Add-Case 'qualified-event-local-object-shadow' $rootEvent ($pas.Replace("type`n", "type`n  TObject = TComponent;`n").Replace('Sender: TObject','Sender: System.TObject')) 3 @('EventSignatureMismatch') @() 0 1
+Add-Case 'abbreviated-handler-overload-uncertain' $rootEvent ($pas.Replace('    procedure Button1Click(Sender: TObject);',"    procedure Button1Click(Sender: TObject); overload;`n    procedure Button1Click(Sender: Integer); overload;").Replace('TSample.Button1Click(Sender: TObject)','TSample.Button1Click')) 3 @('HandlerOverloadUnconfirmed') @('HandlerSignatureMismatch') 0 1
+Add-Case 'qualified-event-unresolved-qualifier' $rootEvent ($pas.Replace('Sender: TObject','Sender: Other.TObject')) 3 @('EventSignatureMismatch') @() 0 1
+Add-Case 'local-root-type-alias' $rootEvent ($pas.Replace("type`n", "type`n  TForm = Forms.TForm;`n")) 3 @('AncestorOrFrame') @('EventSignatureMismatch') 0 1
+Add-Case 'abbreviated-handler-kind-mismatch' $rootEvent ($pas.Replace("procedure TSample.Button1Click(Sender: TObject);`nbegin`nend;", "function TSample.Button1Click: Integer;`nbegin`n  Result := 0;`nend;")) 1 @('HandlerSignatureMismatch') @() 0 1
 $results=[Collections.Generic.List[object]]::new();$allUnchanged=$true
 foreach($test in $cases){
     if($Case -and $test.name -cne $Case){continue}

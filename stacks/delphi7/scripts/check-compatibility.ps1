@@ -57,7 +57,7 @@ Invoke-Check check-compatibility {
     Find-CompatibilityPattern '\breference\s+to\s+(?:procedure|function)\b|(?::=|[(,])\s*(?<hit>(?:procedure|function))\s*(?=\(|:|begin\b)' AnonymousMethod
     Find-CompatibilityPattern '=\s*(?<hit>(?:class|record)\s+helper)\b(?:\s*\(\s*[\w.]+\s*\))?\s+for\b' Helper
     Find-CompatibilityPattern '\bclass\s+operator\b' ClassOperator
-    Find-CompatibilityPattern '\b(?:procedure|function|constructor|destructor)\s+[\w.]+[^;]*;\s*(?:(?:overload|override|virtual|reintroduce|cdecl|stdcall|register|safecall|pascal|abstract)\s*;\s*)*(?<hit>inline|static|final|unsafe)\s*;' ModernDirective
+    Find-CompatibilityPattern '\b(?:procedure|function|constructor|destructor)\s+[\w.]+(?:[^();]|\((?<params>)|\)(?<-params>)|;(?(params)|(?!)))*(?(params)(?!));\s*(?:(?:overload|override|virtual|reintroduce|cdecl|stdcall|register|safecall|pascal|abstract)\s*;\s*)*(?<hit>inline|static|final|unsafe)\s*;' ModernDirective
     Find-CompatibilityPattern '=\s*class\s+(?<hit>sealed|abstract)\b(?!\s*:)' ModernDirective
     Find-CompatibilityPattern '\btype\s*(?<hit>\[\s*\w+[^\]\r\n]*\])\s*\w+\s*=|[;(]\s*(?<hit>\[\s*\w+[^\]\r\n]*\])\s*\w+\s*[:=]' Attribute
 
@@ -81,6 +81,10 @@ Invoke-Check check-compatibility {
         foreach ($name in $m.Groups['ids'].Value.Split(',')) { $null=$declared.Add($name.Trim()) }
     }
     $blocks=[Collections.Generic.List[string]]::new()
+    # Preserve uncertainty for member/variable names instead of treating every
+    # declaration as a file-wide shadow of the intrinsic Exit. Qualified calls
+    # and declaration headers are not intrinsic calls.
+    $exitCalls=[Collections.Generic.List[int]]::new()
     $bodyDepth=0
     for ($i=0;$i -lt $tokens.Count;$i++) {
         $t=$tokens[$i]; $word=$t.Value.ToLowerInvariant()
@@ -93,7 +97,7 @@ Invoke-Check check-compatibility {
         if ($word -in 'var','const' -and $next -match '^[a-z_]\w*$' -and (($bodyDepth -gt 0 -and $prev -in 'begin',';','then','else','do','repeat','try') -or ($word -eq 'var' -and $prev -eq 'for'))) {
             Add-CompatibilityIssue $(if ($word -eq 'var') {'InlineVar'} else {'InlineConst'}) $t.Index
         }
-        if ($word -eq 'exit' -and $next -eq '(' -and $prev -ne '.' -and $i+2 -lt $tokens.Count -and $tokens[$i+2].Value -ne ')' -and !$declared.Contains('Exit')) { Add-CompatibilityIssue ExitValue $t.Index }
+        if ($word -eq 'exit' -and $next -eq '(' -and $prev -notin '.','procedure','function','constructor','destructor' -and $bodyDepth -gt 0 -and $i+2 -lt $tokens.Count -and $tokens[$i+2].Value -ne ')') { $exitCalls.Add($t.Index) }
         if ($word -eq 'record' -or ($word -eq 'class' -and $prev -eq '=' -and $next -notin 'of',';')) { $blocks.Add($word) }
         elseif ($word -in 'begin','try','repeat','asm' -or ($word -eq 'case' -and $top -ne 'record')) { $blocks.Add($word); $bodyDepth++ }
         elseif ($word -eq 'end' -and $blocks.Count) { if ($top -notin 'record','class') {$bodyDepth--}; $blocks.RemoveAt($blocks.Count-1) }
@@ -107,6 +111,11 @@ Invoke-Check check-compatibility {
             $member=$tokens[$i+2].Value.ToLowerInvariant()
             if ($word -ne 'tthread' -or $member -in 'queue','forcequeue','createanonymousthread','start') { Add-CompatibilityIssue ModernApi $t.Index suspect }
         }
+    }
+    # A declaration anywhere is not proof that it binds this call (nested routines
+    # and class members have narrower scope). Keep custom Exit calls uncertain.
+    foreach ($offset in $exitCalls) {
+        Add-CompatibilityIssue ExitValue $offset $(if ($declared.Contains('Exit')) {'unknown'} else {'confirmed'})
     }
     # Directives are absent from the executable mask. Locate only a directive that the
     # lexer actually recorded, not an RTTI-looking string or ordinary comment.

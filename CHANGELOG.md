@@ -4,6 +4,8 @@
 
 ## 1.1.0
 
+- Follow-up static fixes handle multi-group routine directives and scope-sensitive Exit calls; DFM checks distinguish qualified event types, local type aliases and abbreviated method implementations. Unresolved types or scopes remain unknown; no Delphi execution is inferred.
+
 - Project analysis adds explicit external-file inventories, pin/provenance distinctions, dependency candidate/conflict reporting and expanded CFG/DOF diagnostics. Strict build preparation remains unchanged.
 - Twelve Skills and five references keep the seventeen-file installation mapping while adding 28 original Pascal example blocks loaded by section. Examples have declaration/static review only, with no compilation or execution.
 - Relative cross-Skill reference links and actual heading fragments are checked against the same fixed mapping; fenced code does not supply a heading.
