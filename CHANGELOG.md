@@ -2,6 +2,14 @@
 
 [Project](README.md) · [한국어](README.ko.md) · [Release notes](RELEASE-NOTES.md)
 
+## 1.0.2
+
+- Context-aware static syntax rules and confidence-labelled API hints reduce ordinary member-name false positives while finding more post-Delphi-7 constructs.
+- DFM structural scanning continues beyond bounded complex properties; binary/unknown formats are preserved.
+- Explicit CP949, UTF8, UTF8BOM and ASCII modes use strict decoding, BOM checks and byte round trips. Auto ambiguity remains unknown.
+- Public synthetic PowerShell regressions check JSON, exit codes and unchanged input bytes without Delphi or private fixtures.
+- No compiler permission, actual-user installation or security-boundary change.
+
 ## 1.0.1
 
 - A single management entry point previews and applies Skill lifecycle operations without manual scope JSON, package copying or PlanId transcription.

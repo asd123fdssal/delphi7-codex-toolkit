@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "contractId": "IR-1",
   "packageId": "codex-development-toolkit",
-  "packageVersion": "1.0.1",
+  "packageVersion": "1.0.2",
   "stack": "delphi7",
   "files": [
     {

@@ -1,7 +1,8 @@
 
-function Read-Pascal([string]$Name) {
+function Read-Pascal([string]$Name,
+    [ValidateSet('Auto','CP949','UTF8','UTF8BOM','ASCII',IgnoreCase=$false)][string]$Encoding='Auto') {
     if ($Name -notmatch '\.(pas|dpr|dpk|inc)$') { throw 'ExpectedPascal' }
-    $src = Read-Source $Name
+    $src = Read-Source $Name -Encoding $Encoding
     if (!$src.text) { return }
     $tokens = [regex]::new("(?s)'(?:''|[^'\r\n])*'|//[^\r\n]*|\{.*?\}|\(\*.*?\*\)|'|\{|\(\*")
     $state = @{conditional=$false; invalid=$false; directives=[Collections.Generic.List[string]]::new()}
@@ -41,7 +42,8 @@ function Get-FileEvidence([string]$Name, [string]$Label) {
     [ordered]@{file=$Label; length=$f.Length; modifiedUtc=$f.LastWriteTimeUtc; sha256=$hash}
 }
 
-function Read-Source([string]$Name) {
+function Read-Source([string]$Name,
+    [ValidateSet('Auto','CP949','UTF8','UTF8BOM','ASCII',IgnoreCase=$false)][string]$Encoding='Auto') {
     $file = Get-Label $Name
     if ([IO.Path]::GetExtension($Name) -notin '.dpr','.dpk','.pas','.inc','.dfm','.cfg','.dof','.res','.dcu','.dcp','.bpl','.dll','.exe','.obj') {
         throw 'UnsupportedExtension'
@@ -50,6 +52,11 @@ function Read-Source([string]$Name) {
     $meta.format = 'unknown'
     $meta.bom = 'none'
     $meta.candidates = @()
+    $meta.requestedEncoding = $Encoding
+    $meta.decodingStatus = 'notAttempted'
+    $meta.codePage = $null
+    $meta.roundTripVerified = $false
+    $meta.compileCompatibility = 'notVerified'
     $source = @{info=$meta; text=$null}
     if ([IO.Path]::GetExtension($Name) -in '.res','.dcu','.dcp','.bpl','.dll','.exe','.obj') {
         $meta.format = 'binaryByExtension'
@@ -66,29 +73,48 @@ function Read-Source([string]$Name) {
         return $source
     }
     $offset = 0
-    $encodings = @(65001,949)
     if ($prefix.StartsWith('EFBBBF')) {
-        $offset = 3; $meta.bom = 'UTF-8'; $encodings = @(65001)
+        $offset = 3; $meta.bom = 'UTF-8'
     } elseif ($prefix -match '^(FFFE0000|0000FEFF|FFFE|FEFF)') {
         $meta.bom = $Matches[1]
-        Add-Issue UnsupportedBom unknown $file
+        $meta.decodingStatus = 'bomMismatch'
+        $code = if ($Encoding -ceq 'Auto') {'UnsupportedBom'} else {'EncodingBomMismatch'}
+        Add-Issue $code unknown $file
         return $source
     }
+    if ($Encoding -cne 'Auto' -and (($Encoding -ceq 'UTF8BOM') -ne ($offset -eq 3))) {
+        $meta.decodingStatus = 'bomMismatch'
+        Add-Issue EncodingBomMismatch unknown $file
+        return $source
+    }
+    $encodings = switch -CaseSensitive ($Encoding) {
+        'Auto' { if ($offset) { @(65001) } else { @(65001,949) } }
+        'CP949' { @(949) }
+        'ASCII' { @(20127) }
+        default { @(65001) }
+    }
     $body = [Convert]::ToBase64String($bytes,$offset,$bytes.Length-$offset)
+    $roundTripFailed = $false
+    $invalidText = $false
     foreach ($cp in $encodings) {
         $codec = [Text.Encoding]::GetEncoding($cp,[Text.EncoderFallback]::ExceptionFallback,[Text.DecoderFallback]::ExceptionFallback)
         try {
             $decoded = $codec.GetString($bytes,$offset,$bytes.Length-$offset)
-            if (!$decoded -or $decoded -match '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]' -or
-                [Convert]::ToBase64String($codec.GetBytes($decoded)) -cne $body) { continue }
+            if (!$decoded -or $decoded -match '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]') { $invalidText = $true; continue }
+            if ([Convert]::ToBase64String($codec.GetBytes($decoded)) -cne $body) { $roundTripFailed = $true; continue }
         } catch [Text.DecoderFallbackException], [Text.EncoderFallbackException] { continue }
         $meta.candidates += $cp
         $source.text = $decoded
     }
     if (!$meta.candidates.Count) {
-        Add-Issue InvalidTextOrBinary unknown $file
+        $meta.decodingStatus = 'invalid'
+        $code = if ($Encoding -ceq 'Auto' -or $invalidText) {'InvalidTextOrBinary'}
+            elseif ($roundTripFailed) {'EncodingRoundTripFailed'} else {'InvalidEncodingBytes'}
+        Add-Issue $code unknown $file
         return $source
     }
+    $meta.roundTripVerified = $true
+    if ($meta.candidates.Count -eq 1) { $meta.codePage = $meta.candidates[0] }
     $meta.format = 'textCandidate'
     $meta.asciiBody = $source.text -cnotmatch '[^\x00-\x7F]'
     $meta.crlf = [regex]::Matches($source.text,"\r\n").Count
@@ -96,10 +122,17 @@ function Read-Source([string]$Name) {
     $meta.cr = [regex]::Matches($source.text,"\r(?!\n)").Count
     $meta.finalNewline = $source.text -match '[\r\n]\z'
     if (@($meta.crlf,$meta.cr,$meta.lf).Where({$_ -gt 0}).Count -gt 1) { Add-Issue MixedNewlines findings $file }
-    if ($offset) { Add-Issue Utf8BomCompatibility unknown $file }
-    elseif (!$meta.asciiBody) {
+    if ($Encoding -cne 'Auto') {
+        $meta.decodingStatus = 'validatedExplicit'
+    } elseif ($offset) {
+        $meta.decodingStatus = 'validatedBom'
+        Add-Issue Utf8BomCompatibility unknown $file
+    } elseif (!$meta.asciiBody) {
+        $meta.decodingStatus = if ($meta.candidates.Count -gt 1) {'ambiguous'} else {'candidateOnly'}
         Add-Issue EncodingUnconfirmed unknown $file
         if ($meta.candidates.Count -gt 1) { $source.text = $null }
+    } else {
+        $meta.decodingStatus = 'asciiCompatible'
     }
     return $source
 }

@@ -1,4 +1,6 @@
-# Codex Development Toolkit 1.0.1
+# Codex Development Toolkit 1.0.2
+
+v1.0.2의 명시 CP949·호환성·DFM 검사는 [정적 검사 안내](docs/user/static-analysis.ko.md)를, 컴파일 없이 실행하는 공개 합성 시험은 [시험 안내](tests/README.md)를 참고한다.
 
 [English](README.md) · [릴리스 노트](RELEASE-NOTES.md)
 

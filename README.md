@@ -1,4 +1,4 @@
-# Codex Development Toolkit 1.0.1
+# Codex Development Toolkit 1.0.2
 
 [한국어](README.ko.md) · [Release notes](RELEASE-NOTES.md)
 
@@ -44,6 +44,8 @@ pwsh -NoProfile -File ./stacks/delphi7/scripts/check-encoding.ps1 -Root '<author
 ```
 
 Read the JSON and actual exit code. Zero means only that the selected check reported no issue. Continue with the [read-only quick start](docs/user/quick-start.md).
+
+For known CP949 input, pass `-Encoding CP949` to any static checker. See [static tool contracts](docs/user/tools.md) and [public synthetic regression tests](tests/README.md).
 
 ## Skills
 

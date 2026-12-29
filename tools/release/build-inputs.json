@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "files": [
     {
       "path": ".gitattributes",
@@ -14,8 +14,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f08a7a9dbc9ff70c73d548df711c1994d17912c9998fed16e9d7c889d7ec5ffe",
-      "byteLength": 1657
+      "sha256": "02cc849581bc364ce785386f0ab58b123e59d9a73d84d194ffcb1804c65c49bc",
+      "byteLength": 2277
     },
     {
       "path": "LICENSE",
@@ -29,18 +29,18 @@
     },
     {
       "path": "README.ko.md",
-      "sha256": "d632c48c0ab0f450dc4ecbb5fefdd61f3253211c97016be4f4eaceb0642c08ab",
-      "byteLength": 6112
+      "sha256": "a9fce0c0f21ba1064b8203eaa6e48895f4cd33762f34f7648c617a0ffbd709a6",
+      "byteLength": 6326
     },
     {
       "path": "README.md",
-      "sha256": "54288d7c835b0903b7e92470b5b83daac859988ee5cff8db31aa8fdc6ef5d9d4",
-      "byteLength": 5627
+      "sha256": "6ed3be91333b9bd50df9aed5948235946807c47327f5e44edec22bab83335b22",
+      "byteLength": 5803
     },
     {
       "path": "RELEASE-NOTES.md",
-      "sha256": "5e3451b6a0eb86033d173af75adb7922bfb23fc68c269cc3379fcddf509b09a6",
-      "byteLength": 2757
+      "sha256": "afb9bf9da66e689dc6cd4fa002edb39490f9e7c5390e2514db78e36a703e342f",
+      "byteLength": 2629
     },
     {
       "path": "Toolkit.ps1",
@@ -49,7 +49,7 @@
     },
     {
       "path": "VERSION",
-      "sha256": "44e161e4495cac2cf7858043e9e6418e9579f0ddcfae826f9a372622968ce066",
+      "sha256": "9fd28642d3aca191e5c7fc2383cfd6fabb2aac8743f029dabb8989ac584e31bc",
       "byteLength": 6
     },
     {
@@ -153,9 +153,14 @@
       "byteLength": 2556
     },
     {
+      "path": "docs/user/static-analysis.ko.md",
+      "sha256": "9e2c6ee9785bd685f861dea20958a70e350999fc76f20c8d3f5b94e5994155ac",
+      "byteLength": 2062
+    },
+    {
       "path": "docs/user/tools.md",
-      "sha256": "2c57c4fb85d923dd5fd459b15d93cec4117597f7eb45bec0b00e703c1bb835e0",
-      "byteLength": 3358
+      "sha256": "2458dfc7a50515bc77aaf2e56b4077426a42566aef0af4ca0cd55033e3a62898",
+      "byteLength": 5208
     },
     {
       "path": "docs/user/troubleshooting.ko.md",
@@ -264,12 +269,12 @@
     },
     {
       "path": "licenses/original-files.json",
-      "sha256": "e1818f8cfdb751ed9b2b60ac0221f85cc8c51d8c14c0d7683d7ee66594dfe28d",
-      "byteLength": 28250
+      "sha256": "57eac557ef0925d0ac90cb04c7857e5715778acc79c3e459fabd1d8271f641ba",
+      "byteLength": 30449
     },
     {
       "path": "package.json",
-      "sha256": "7fa9050be51347d27fbeddecc59488dc478c57104f53e148d9f96de9f1bcd92d",
+      "sha256": "182090efbd12cbb50722b16e51604a1b319bc9e104feda7a44f4f4560e70a63d",
       "byteLength": 5418
     },
     {
@@ -339,18 +344,18 @@
     },
     {
       "path": "stacks/delphi7/scripts/check-compatibility.ps1",
-      "sha256": "55f5bf736a093e1e82b243d54448a43d508b98d3bb2d1b47aa24c6002b8e633f",
-      "byteLength": 1641
+      "sha256": "6a759e59347712e3bab6ed3a7657dd2edbbaad2d9c116b344f7516b90030dc7a",
+      "byteLength": 10901
     },
     {
       "path": "stacks/delphi7/scripts/check-dfm.ps1",
-      "sha256": "c4f806220b8c99e38bc2cf67638922ffe73034d36033fd648338840a832292f2",
-      "byteLength": 3527
+      "sha256": "b6ffcbc17bb805071c0c31f13ff69c1d5d391cb47bcf44ca5a786c28142b8d57",
+      "byteLength": 13895
     },
     {
       "path": "stacks/delphi7/scripts/check-encoding.ps1",
-      "sha256": "522e9b35b994c381074a7a565f8e5db7e102ef0d8f3f3b40b95de0213dc9f849",
-      "byteLength": 238
+      "sha256": "b0979b4611e0a24d437e977b2c21106b904f16feb5669de9cc0f84d4e7cb79b9",
+      "byteLength": 360
     },
     {
       "path": "stacks/delphi7/scripts/common.ps1",
@@ -374,8 +379,8 @@
     },
     {
       "path": "stacks/delphi7/scripts/source.ps1",
-      "sha256": "fa91a43c15a0a4d0a4c6c71279c53f203e37efcb0629c5e0819c670e21d22d46",
-      "byteLength": 4968
+      "sha256": "f4f9b0a07ad2cb83209d47f09c0c792973a022dc4051c2be620a0a43fe8bc540",
+      "byteLength": 6627
     },
     {
       "path": "stacks/delphi7/skills/delphi7-build/SKILL.md",
@@ -461,6 +466,31 @@
       "path": "stacks/delphi7/skills/delphi7/references/compatibility.md",
       "sha256": "b3fa3684ab140fd0af580d9bf71a69804229a02a3ce10aac16d79bb79c247ca7",
       "byteLength": 3540
+    },
+    {
+      "path": "tests/README.md",
+      "sha256": "c55902c7f935fd24245359e231d7a4a0abd3383d7753f0f0206ad08ebd87dd1f",
+      "byteLength": 813
+    },
+    {
+      "path": "tests/run.ps1",
+      "sha256": "3dc958fb205ace21ffc3dec89231276bde1dd4d034d3691ee7222561aacc8a85",
+      "byteLength": 2615
+    },
+    {
+      "path": "tests/static/test-compatibility.ps1",
+      "sha256": "7d226d1a339a24aa060440a45f81decb6e1379b021866ae7b35baa9757933240",
+      "byteLength": 9853
+    },
+    {
+      "path": "tests/static/test-dfm.ps1",
+      "sha256": "452cf82b7573a7a3dc6a09ca18f36703447468d55dd461a1865f295952e6fab5",
+      "byteLength": 11906
+    },
+    {
+      "path": "tests/static/test-encoding.ps1",
+      "sha256": "326b37b88d8ee15fd6b97c487dad4ab93b6bfdbb803f1dcdbdbf84404e15164f",
+      "byteLength": 8889
     },
     {
       "path": "tools/release/build.ps1",

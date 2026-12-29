@@ -1,4 +1,4 @@
-# Release notes — 1.0.1
+# Release notes — 1.0.2 candidate
 
 [English project guide](README.md) · [한국어 프로젝트 안내](README.ko.md)
 
@@ -6,12 +6,12 @@ This release provides Delphi 7 guidance, protected inspection, explicit project 
 
 ## Maintenance changes
 
-- `Toolkit.ps1` previews and applies lifecycle operations through the existing engine, carrying scope hashes and fresh plan IDs internally. It does not adopt unknown or legacy installations.
-- Fresh native path queries reduce provider overhead while retaining ADS, links, attributes and exact-path checks at existing verification boundaries. No mutable filesystem/security evidence is cached between boundaries. Use exact on-disk path casing.
-- The registration-proposal CLI no longer leaves bytecode caches when `-B` is omitted. Archive generation checks consistent version metadata and excludes ordinary Git worktree metadata.
-- English/Korean guides explain preview/apply, retained preparation after cancellation and the advanced v1.0.0 engine update route.
+- Static compatibility checks distinguish syntax contexts from ordinary dotted members and mark unresolved API hints/conditional contexts as uncertain.
+- Structural DFM checks retain later component and event checks after bounded complex properties.
+- All static tools accept explicit CP949/UTF8/UTF8BOM/ASCII with strict decode and round-trip validation. Auto uncertainty is preserved.
+- Public synthetic regressions reproduce normal, finding and unknown outcomes while checking JSON, process exits and input hashes. See [tests](tests/README.md).
 
-The twelve Skills and five references retain their v1.0.0 bytes. Delphi guidance and compile permissions are unchanged. Timing observations concern the measured current-PC synthetic setup, not a universal speed guarantee.
+The twelve Skills, five installed references and lifecycle runtime retain their v1.0.1 bytes. No compiler invocation, existing-user installation change or security rebaseline was performed for this candidate. Static pass results do not establish successful Delphi compilation or runtime behavior.
 
 ## Before use
 
