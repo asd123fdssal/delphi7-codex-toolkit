@@ -4,6 +4,8 @@
 
 ## 1.1.0
 
+- Add a public read-only package-contract check using the existing package parser, fixed Skill mapping and canonical serializer. CI also checks names and nonempty single-line descriptions within each reviewed Skill frontmatter; no installer operation is run.
+
 - Preserve entry unit-in declaration references and conditional context across dependency candidates without selecting a branch. Public source verification now checks declared runtime hashes, sizes, distribution membership and entry registration without loading the runtime.
 
 - Follow-up static fixes handle multi-group routine directives and scope-sensitive Exit calls; DFM checks distinguish qualified event types, local type aliases and abbreviated method implementations. Unresolved types or scopes remain unknown; no Delphi execution is inferred.

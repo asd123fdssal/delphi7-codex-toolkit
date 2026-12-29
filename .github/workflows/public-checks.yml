@@ -31,3 +31,6 @@ jobs:
       - name: Fixed Skill closure
         shell: pwsh
         run: ./tests/lifecycle/test-skill-closure.ps1
+      - name: Package contract and Skill headers
+        shell: pwsh
+        run: ./tests/lifecycle/test-package-contract.ps1

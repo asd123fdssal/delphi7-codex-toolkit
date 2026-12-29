@@ -7,6 +7,7 @@ Use Windows, PowerShell 7.4+ and Python 3.13+. The suites use original synthetic
 | Static inspection | 106 | Encoding, compatibility and PAS-DFM checks; JSON, process exits and input hashes |
 | Project analysis | 43 | Dependency candidates, external registration and CFG/DOF diagnostics; one optional frozen-baseline comparison may be skipped when that baseline is unavailable |
 | Skill closure | 16 | Actual protected module and native path checks over separate synthetic copies; fixed mapping, relative links, anchors and rejection cases |
+| Package contract | 16 | Existing parser, canonical document, exact mapping and Skill frontmatter over synthetic copies; no installation |
 | Release inventory | 19 | Synthetic inventory consistency and rejection cases; test-specific mocks are not runtime/host qualification |
 
 A skipped test is not a pass. Counts describe cases, not supported environments or a quality percentage. These suites do not establish Delphi compilation, example execution, OS isolation, actual compiler dependency selection or automatic Skill application.
@@ -17,6 +18,7 @@ A skipped test is not a pass. Counts describe cases, not supported environments 
 pwsh -NoProfile -File ./tests/run.ps1
 python -B -m unittest discover -s tests/project -p 'test_*.py'
 pwsh -NoProfile -File ./tests/lifecycle/test-skill-closure.ps1
+pwsh -NoProfile -File ./tests/lifecycle/test-package-contract.ps1
 python -I -B tools/release/verify-source.py --distribution
 python -I -B -m unittest discover -s tests/release -p 'test_*.py'
 ```
@@ -36,3 +38,5 @@ The development repository includes `.github/workflows/public-checks.yml`; the d
 Follow-up evidence reuses unaffected earlier passes and executes new and directly affected cases only. Filtered runs are subsets, not a new full-suite pass or compiler/form-loading proof.
 
 The source audit also checks the current-user runtime manifest schema, declared raw file pins, distribution membership and entry binding. It neither imports those modules nor verifies transitive runtime closure (`runtimeClosureVerified: false`). Targeted follow-up execution does not imply a fresh pass of every definition in the table.
+
+The package-contract suite reuses the protected parser over exact package/payload copies. Only its private module fixture root is rebound to the fresh synthetic directory; native path guards remain enabled and the original value is restored. Frontmatter checks cover the reviewed single-line plain name/description profile, not arbitrary YAML. Negative fixtures do not authorize installation. No user scope, account, receipt, backup or namespace is created.

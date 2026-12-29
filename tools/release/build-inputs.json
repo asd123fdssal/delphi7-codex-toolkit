@@ -14,8 +14,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "93e7a8fcf5430680846c2ed7d7719c4538272f236b2b39f446feec8d7d45efba",
-      "byteLength": 3755
+      "sha256": "1b31ae53c4c45d09fa50426a0a8c8f577a68af4c4e8ab9697ae0610f6156a831",
+      "byteLength": 4015
     },
     {
       "path": "LICENSE",
@@ -39,8 +39,8 @@
     },
     {
       "path": "RELEASE-NOTES.md",
-      "sha256": "47d87e8eed69f389aa0e614643b03ef0a5d9bf0e9dc8fa57572b02f03cb55517",
-      "byteLength": 4675
+      "sha256": "8093f8efc61cd55154d6e6c832c165ea9b880ac0c516a4779161b58205af107e",
+      "byteLength": 4935
     },
     {
       "path": "Toolkit.ps1",
@@ -284,8 +284,8 @@
     },
     {
       "path": "licenses/original-files.json",
-      "sha256": "2ae56195181f6d14d24bcbdbd3517d68b0d66eebdfa7ff04503d8a1f30700321",
-      "byteLength": 36649
+      "sha256": "b13e87e23ce79fb61e420f1df9f772244d397928731bc5a868ba400857d08160",
+      "byteLength": 36847
     },
     {
       "path": "package.json",
@@ -489,8 +489,13 @@
     },
     {
       "path": "tests/README.md",
-      "sha256": "1c5e90787adf6c278e75b4f46fd6ab3e7f3ebbe77f9ec2dae907670794a3d2de",
-      "byteLength": 4306
+      "sha256": "8745211a6a45f98d41c067a530890c67fb8b85a637261db7d874c79aad456909",
+      "byteLength": 4971
+    },
+    {
+      "path": "tests/lifecycle/test-package-contract.ps1",
+      "sha256": "b26fce6ec6babcd915d41f9e9a633c44b58f12590a24ee2796ee23186792eb51",
+      "byteLength": 9816
     },
     {
       "path": "tests/lifecycle/test-skill-closure.ps1",
@@ -546,8 +551,8 @@
   "developmentFiles": [
     {
       "path": ".github/workflows/public-checks.yml",
-      "sha256": "bdd1c563b64ee0bc0d9b3e52119ce46c85f206c92713b10ebd80e75ec355e49e",
-      "byteLength": 1045
+      "sha256": "4b0abafb1a5828e51497ae68365c5f00066572c81a44959878df1e33f5c1dd9f",
+      "byteLength": 1171
     }
   ]
 }
