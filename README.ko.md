@@ -1,4 +1,6 @@
-# Codex Development Toolkit 1.1.0
+# Codex Development Toolkit 1.1.1
+
+유지보수 패치: 중첩 PowerShell/CI 호출에서 Skill 참조 시험의 Scope 오류를 수정했습니다. 제품 payload와 runtime 바이트는 동일합니다. [릴리스 노트](RELEASE-NOTES.md)를 참고하세요.
 
 v1.1.0의 [프로젝트 분석](docs/user/project-analysis.ko.md)·[필요할 때 여는 예제](docs/example-index.md), 기존 [정적 검사](docs/user/static-analysis.ko.md)와 [공개 합성 시험](tests/README.md)을 제공합니다.
 

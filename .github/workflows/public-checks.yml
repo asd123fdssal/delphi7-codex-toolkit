@@ -10,27 +10,35 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - name: PowerShell static inspection
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         shell: pwsh
         run: ./tests/run.ps1
       - name: Python synthetic inspection
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.python.outcome == 'success' }}
         shell: pwsh
         run: python -B -m unittest discover -s tests/project -p 'test_*.py'
       - name: Public source inventory
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.python.outcome == 'success' }}
         shell: pwsh
         run: python -I -B tools/release/verify-source.py
       - name: Inventory rejection tests
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.python.outcome == 'success' }}
         shell: pwsh
         run: python -I -B -m unittest discover -s tests/release -p 'test_*.py'
       - name: Fixed Skill closure
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         shell: pwsh
         run: ./tests/lifecycle/test-skill-closure.ps1
       - name: Package contract and Skill headers
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         shell: pwsh
         run: ./tests/lifecycle/test-package-contract.ps1

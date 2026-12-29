@@ -2,6 +2,13 @@
 
 [Project](README.md) · [한국어](README.ko.md) · [Release notes](RELEASE-NOTES.md)
 
+## 1.1.1
+
+- Remove an unnecessary dynamic closure from the immediately invoked Skill-reference mutation loop, preserving the expected rejection and byte-protection checks.
+- Allow independent CI checks to run after a prior test failure when their checkout/tool prerequisites succeeded and the run was not cancelled. Failures remain failures; no continue-on-error is used.
+- Validate direct, outer-script and GitHub-style PowerShell invocation locally. The v1.1.1 hosted workflow remains pending publication approval.
+- No product feature, installer structure, payload/runtime, actual installation, compiler or security-policy change.
+
 ## 1.1.0
 
 - Add a public read-only package-contract check using the existing package parser, fixed Skill mapping and canonical serializer. CI also checks names and nonempty single-line descriptions within each reviewed Skill frontmatter; no installer operation is run.
@@ -13,7 +20,7 @@
 - Project analysis adds explicit external-file inventories, pin/provenance distinctions, dependency candidate/conflict reporting and expanded CFG/DOF diagnostics. Strict build preparation remains unchanged.
 - Twelve Skills and five references keep the seventeen-file installation mapping while adding 28 original Pascal example blocks loaded by section. Examples have declaration/static review only, with no compilation or execution.
 - Relative cross-Skill reference links and actual heading fragments are checked against the same fixed mapping; fenced code does not supply a heading.
-- Public project, closure and inventory tests plus a CI workflow accompany the existing static tests. Local evidence does not claim GitHub-hosted workflow execution.
+- Public project, closure and inventory tests plus a CI workflow accompany the existing static tests. The later v1.1.0 hosted run failed in the closure harness and skipped the package step; this historical failure is preserved.
 - Thirty-two cross-version lifecycle checks use synthetic Home data. No actual-user installation/update, compiler invocation or security rebaseline was performed.
 
 ## 1.0.2

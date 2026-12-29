@@ -31,9 +31,13 @@ Python suites use the standard-library unittest runner and preserve the distinct
 
 ## Evidence boundaries
 
+The 1.1.1 patch checks the unchanged Skill-closure and package-contract definitions in three local contexts: direct `pwsh -NoProfile -File`, invocation by an outer PowerShell script, and the GitHub-style `pwsh -command ". '{script}'"` wrapper with the documented error preference/exit-code trailer. Each context runs 16+16 cases; repeated contexts are invocation coverage, not new unique definitions. No unrelated 106/43/19 suite replay is required for this test-scope fix. Hosted CI remains a separate execution.
+
+The workflow uses `!cancelled()` and successful checkout/tool outcomes for independent checks. A failed check still fails the job; preparation failures skip dependent checks. There is no continue-on-error. The optional baseline comparison remains skipped when no reviewed baseline is supplied.
+
 The local 1.1.0 work also includes 32 cross-version lifecycle checks using a synthetic Home, covering backup/update/restore/removal. This is separate lifecycle evidence, not an actual-user upgrade or a claim that the public closure suite exercises those operations. No actual-user installation/update or Delphi compilation was performed for this release. The 28 documented Pascal example blocks have declaration/static review only.
 
-The development repository includes `.github/workflows/public-checks.yml`; the distribution ZIP deliberately excludes CI configuration. Public tests remain in both layouts. Corresponding commands were checked locally; no GitHub-hosted workflow run or full workflow-parser validation was performed. Preserve first failures and retained evidence rather than turning unexecuted, skipped or blocked work into passes.
+The development repository includes `.github/workflows/public-checks.yml`; the distribution ZIP deliberately excludes CI configuration. Public tests remain in both layouts. The v1.1.0 hosted workflow failed in the closure harness and skipped the package step. The v1.1.1 commands were checked in three local invocation contexts; its hosted run is pending publication approval. Full workflow-parser validation was not performed. Preserve first failures and retained evidence rather than turning unexecuted, skipped or blocked work into passes.
 
 Follow-up evidence reuses unaffected earlier passes and executes new and directly affected cases only. Filtered runs are subsets, not a new full-suite pass or compiler/form-loading proof.
 

@@ -79,7 +79,7 @@ $badLinks=[ordered]@{
 }
 foreach($name in $badLinks.Keys){
     $link=$badLinks[$name]
-    $mutation={param($p);Append-Text $p 'delphi7-memory/SKILL.md' ("`n[Denied]("+$link+")`n")}.GetNewClosure()
+    $mutation={param($p);Append-Text $p 'delphi7-memory/SKILL.md' ("`n[Denied]("+$link+")`n")}
     $expected=if($name -ceq 'unknown mapped file'){'UnclosedReference'}else{'UnsupportedLocalLink'}
     Case $name $mutation $expected
 }

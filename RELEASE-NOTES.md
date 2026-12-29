@@ -1,6 +1,16 @@
-# Release notes — 1.1.0 candidate
+# Release notes — 1.1.1 candidate
 
 [English project guide](README.md) · [한국어 프로젝트 안내](README.ko.md)
+
+## Changes in 1.1.1
+
+This patch fixes the v1.1.0 hosted Skill-closure test failure (`Append-Text` was unavailable inside `GetNewClosure()` under nested script invocation). The mutation is invoked immediately, so removing the dynamic closure preserves the current loop value and script-local helper visibility. Expected errors, input hashes and native path checks are unchanged.
+
+Independent CI checks now continue after earlier test failures when their own prerequisites succeeded and the workflow is not cancelled. They do not use continue-on-error. Optional frozen-baseline absence remains a reported skip, not a pass.
+
+Product payload and runtime bytes are identical to v1.1.0; only package version metadata changes. No actual-user installation, additional Delphi compilation, security rebaseline or external publication is performed by this patch preparation. Local invocation checks are distinct from a future hosted CI run. The historical v1.1.0 hosted failure and release remain preserved.
+
+## Retained 1.1.0 scope
 
 This release provides Delphi 7 guidance, protected inspection, explicit project instructions and scoped Skill lifecycle tools. It includes no Delphi compiler, proprietary component or user project.
 
@@ -15,7 +25,7 @@ This release provides Delphi 7 guidance, protected inspection, explicit project 
 - Project inspection distinguishes local, registered RTL/VCL, declared external/third-party, unresolved, ambiguous and conflicting candidates. Explicit registrations pin only the listed files; provenance fields remain caller assertions, not authenticated vendor origin or actual compiler-selection evidence. See [project analysis](docs/user/project-analysis.md) ([한국어](docs/user/project-analysis.ko.md)).
 - CFG/DOF diagnostics retain more IDE, runtime/debug and compiler-affecting settings. Strict build preparation and its refusal conditions are unchanged; inspection does not authorize compilation.
 - Twelve Skills and five references retain the seventeen-file installation mapping. The references add 28 original Pascal example blocks with on-demand links and bounded anchor validation. The [example index](docs/example-index.md) identifies prerequisites and limits; all examples remain declaration/static review only, with no compilation or execution.
-- Public project-analysis, Skill-closure and inventory tests join the existing static tests. The development repository includes CI (excluded from the ZIP); corresponding checks were validated locally; no GitHub-hosted workflow execution is claimed. See [test suites and counts](tests/README.md).
+- Public project-analysis, Skill-closure and inventory tests join the existing static tests. The development repository includes CI (excluded from the ZIP); the v1.1.0 hosted run later failed in the closure harness and skipped the package step. The v1.1.1 hosted run is pending publication approval; local invocation validation is separate. See [test suites and counts](tests/README.md).
 
 ## Retained 1.0.2 improvements
 

@@ -1,4 +1,6 @@
-# Codex Development Toolkit 1.1.0
+# Codex Development Toolkit 1.1.1
+
+Maintenance patch: fixes the Skill-closure test scope under nested PowerShell/CI invocation. Product payload and runtime bytes are unchanged; see [release notes](RELEASE-NOTES.md).
 
 [한국어](README.ko.md) · [Release notes](RELEASE-NOTES.md)
 

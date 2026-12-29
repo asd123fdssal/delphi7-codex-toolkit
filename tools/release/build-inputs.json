@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "files": [
     {
       "path": ".gitattributes",
@@ -14,8 +14,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1b31ae53c4c45d09fa50426a0a8c8f577a68af4c4e8ab9697ae0610f6156a831",
-      "byteLength": 4015
+      "sha256": "0bd94e55f79e4a932fcdb361df8821c98485536afa22cba1879cbccee5d9b252",
+      "byteLength": 4712
     },
     {
       "path": "LICENSE",
@@ -29,18 +29,18 @@
     },
     {
       "path": "README.ko.md",
-      "sha256": "dee7d31011278222a5fec28a32ac5822eb2463756c3735fba5f449cec07e9e64",
-      "byteLength": 7403
+      "sha256": "e590e9292c4f0e342dcddc115281032918cad891d23bd8aaf45874cdcd92ace1",
+      "byteLength": 7631
     },
     {
       "path": "README.md",
-      "sha256": "29d9d8bd636bf8fe346e11f6f543fb71e01cb14ea661724ba9d4cd34a238e041",
-      "byteLength": 6769
+      "sha256": "07de2c1eae5f3f2a3475b9dbb45cd727fde52485b7f0ed1cd3fcb2956348d2c7",
+      "byteLength": 6951
     },
     {
       "path": "RELEASE-NOTES.md",
-      "sha256": "8093f8efc61cd55154d6e6c832c165ea9b880ac0c516a4779161b58205af107e",
-      "byteLength": 4935
+      "sha256": "be2805f96d82c20a46dcc92c7406727f9f860bf0fe9f5cd97fcdb7cd46567470",
+      "byteLength": 6049
     },
     {
       "path": "Toolkit.ps1",
@@ -49,7 +49,7 @@
     },
     {
       "path": "VERSION",
-      "sha256": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8",
+      "sha256": "cc52f678848b814373757b460383bf61960e4943c203735adde0a350b3e50989",
       "byteLength": 6
     },
     {
@@ -284,12 +284,12 @@
     },
     {
       "path": "licenses/original-files.json",
-      "sha256": "b13e87e23ce79fb61e420f1df9f772244d397928731bc5a868ba400857d08160",
-      "byteLength": 36847
+      "sha256": "3cfda6baaa0d78b28eeac783733738a315780791300423666b4f07b618b24fe8",
+      "byteLength": 36967
     },
     {
       "path": "package.json",
-      "sha256": "d34758c65f7870c676669109540302d66905fac4d9c09010ad75dab332c9b842",
+      "sha256": "8e5f8c083414da937bf92fb7e388e1bf0abf2bc87c8425125584fe9b703c00c2",
       "byteLength": 5419
     },
     {
@@ -489,8 +489,8 @@
     },
     {
       "path": "tests/README.md",
-      "sha256": "8745211a6a45f98d41c067a530890c67fb8b85a637261db7d874c79aad456909",
-      "byteLength": 4971
+      "sha256": "2a25ce5d1d8c9bdbaaed04510b32a303cc12dc08ae0bdeb9c0634ec611703a19",
+      "byteLength": 5911
     },
     {
       "path": "tests/lifecycle/test-package-contract.ps1",
@@ -499,8 +499,8 @@
     },
     {
       "path": "tests/lifecycle/test-skill-closure.ps1",
-      "sha256": "205e079a8d0a151888c03b457332c62c7861058c82ad0e0e408f232b8c3ae07c",
-      "byteLength": 7812
+      "sha256": "c879047883e49f9d7652cbd3c624d3530813d8bcd23278d053991ea46fca1028",
+      "byteLength": 7796
     },
     {
       "path": "tests/project/test_configuration.py",
@@ -551,8 +551,8 @@
   "developmentFiles": [
     {
       "path": ".github/workflows/public-checks.yml",
-      "sha256": "4b0abafb1a5828e51497ae68365c5f00066572c81a44959878df1e33f5c1dd9f",
-      "byteLength": 1171
+      "sha256": "92bdf1a95847b2bdae87022260f25707bcb8c75d6508c8b716cb88134af2166e",
+      "byteLength": 1748
     }
   ]
 }
