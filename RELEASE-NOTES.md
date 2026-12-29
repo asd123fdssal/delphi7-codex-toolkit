@@ -1,8 +1,17 @@
-# Release notes — 1.0.0
+# Release notes — 1.0.1
 
 [English project guide](README.md) · [한국어 프로젝트 안내](README.ko.md)
 
 This release provides Delphi 7 guidance, protected inspection, explicit project instructions and scoped Skill lifecycle tools. It includes no Delphi compiler, proprietary component or user project.
+
+## Maintenance changes
+
+- `Toolkit.ps1` previews and applies lifecycle operations through the existing engine, carrying scope hashes and fresh plan IDs internally. It does not adopt unknown or legacy installations.
+- Fresh native path queries reduce provider overhead while retaining ADS, links, attributes and exact-path checks at existing verification boundaries. No mutable filesystem/security evidence is cached between boundaries. Use exact on-disk path casing.
+- The registration-proposal CLI no longer leaves bytecode caches when `-B` is omitted. Archive generation checks consistent version metadata and excludes ordinary Git worktree metadata.
+- English/Korean guides explain preview/apply, retained preparation after cancellation and the advanced v1.0.0 engine update route.
+
+The twelve Skills and five references retain their v1.0.0 bytes. Delphi guidance and compile permissions are unchanged. Timing observations concern the measured current-PC synthetic setup, not a universal speed guarantee.
 
 ## Before use
 

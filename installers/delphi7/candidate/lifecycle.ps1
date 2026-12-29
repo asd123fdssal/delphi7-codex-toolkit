@@ -13,26 +13,98 @@ function Get-LcDigest($Value) { Get-LcHash $script:Utf8.GetBytes((Get-LcJson $Va
 function Assert-LcPart([string]$Part) {
     if (!$Part -or $Part -match '~[0-9]|[. ]$|[<>:"|?*\\/\x00-\x1f]|^(con(in\$|out\$)?|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]) *(?:\.|$)') { throw 'AmbiguousPath' }
 }
-function Assert-LcPath([string]$Path, [switch]$Required) {
-    if (!$IsWindows -or $PSVersionTable.PSVersion -lt [version]'7.4') { throw 'UnsupportedHost' }
-    if ($Path -cnotmatch '^[A-Za-z]:\\.+') { throw 'AbsoluteLocalPathRequired' }
-    $node = $Path.Substring(0,3)
-    if ([IO.DriveInfo]::new($node).DriveType -ne 'Fixed') { throw 'FixedDriveRequired' }
-    $parts = $Path.Substring(3).Split('\')
-    foreach ($part in $parts) { Assert-LcPart $part }
-    for ($i=0; $i -lt $parts.Count; $i++) {
-        $node = [IO.Path]::Combine($node,$parts[$i])
-        $item = Get-Item -LiteralPath $node -Force -ErrorAction SilentlyContinue
-        if (!$item) { if ($Required) { throw 'PathMissing' }; continue }
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint -or $item.LinkType) { throw 'LinkDenied' }
-        if ($i -lt $parts.Count-1 -and !$item.PSIsContainer) { throw 'ParentIsFile' }
-        if ($item.Name -cne $parts[$i]) { throw 'PathAliasDenied' }
-        # Reject unsupported metadata without removing or converting it.
-        if (!$item.PSIsContainer -and ($item.Attributes -band -bnot ([IO.FileAttributes]::Archive -bor [IO.FileAttributes]::Normal))) { throw 'UnsupportedAttributes' }
-        $streams = @(Get-Item -LiteralPath $node -Stream * -Force -ErrorAction Stop)
-        if (@($streams | Where-Object Stream -ne ':$DATA').Count) { throw 'AlternateStreamDenied' }
+function Initialize-LcNativePath {
+    # Cache only compiled implementation identity. Every path observation remains fresh.
+    $template=@'
+using System;
+using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+namespace CodexDevToolkit {
+ public static class LifecyclePathV101 {
+  public const string ImplementationSha256 = "__SOURCE_SHA256__";
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+  private struct FindData {
+   public uint Attributes;
+   public System.Runtime.InteropServices.ComTypes.FILETIME Creation, Access, Write;
+   public uint SizeHigh, SizeLow, Reserved0, Reserved1;
+   [MarshalAs(UnmanagedType.ByValTStr,SizeConst=260)] public string Name;
+   [MarshalAs(UnmanagedType.ByValTStr,SizeConst=14)] public string Alternate;
+  }
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+  private struct StreamData {
+   public long Size;
+   [MarshalAs(UnmanagedType.ByValTStr,SizeConst=296)] public string Name;
+  }
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+  private static extern IntPtr FindFirstFileW(string path,out FindData data);
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+  private static extern IntPtr FindFirstStreamW(string path,int level,out StreamData data,uint flags);
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+  [return:MarshalAs(UnmanagedType.Bool)] private static extern bool FindNextStreamW(IntPtr handle,out StreamData data);
+  [DllImport("kernel32.dll",SetLastError=true)]
+  [return:MarshalAs(UnmanagedType.Bool)] private static extern bool FindClose(IntPtr handle);
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+  private static extern SafeFileHandle CreateFileW(string path,uint access,uint share,IntPtr security,uint disposition,uint flags,IntPtr template);
+  [DllImport("kernel32.dll",SetLastError=true)]
+  [return:MarshalAs(UnmanagedType.Bool)] private static extern bool GetFileInformationByHandleEx(SafeFileHandle handle,int kind,[Out] byte[] data,uint length);
+  private static readonly IntPtr Invalid=new IntPtr(-1);
+  private static void Streams(string path) {
+   StreamData data;IntPtr handle=FindFirstStreamW(path,0,out data,0);
+   if(handle==Invalid){int error=Marshal.GetLastWin32Error();if(error==38)return;throw new Win32Exception(error);}
+   try {
+    do {if(!String.Equals(data.Name,"::$DATA",StringComparison.Ordinal))throw new InvalidOperationException("AlternateStreamDenied");}
+    while(FindNextStreamW(handle,out data));
+    int error=Marshal.GetLastWin32Error();if(error!=38)throw new Win32Exception(error);
+   } finally {FindClose(handle);}
+  }
+  public static void Check(string path,string[] parts,bool required) {
+   string node=path.Substring(0,3);
+   for(int i=0;i<parts.Length;i++) {
+    node=Path.Combine(node,parts[i]);FindData data;
+    IntPtr search=FindFirstFileW(node,out data);
+    if(search==Invalid){int error=Marshal.GetLastWin32Error();if(error==2 || error==3){if(required)throw new InvalidOperationException("PathMissing");continue;}throw new Win32Exception(error);}
+    FindClose(search);
+    bool directory=(data.Attributes&0x10)!=0;
+    if((data.Attributes&0x400)!=0)throw new InvalidOperationException("LinkDenied");
+    if(i<parts.Length-1 && !directory)throw new InvalidOperationException("ParentIsFile");
+    if(!String.Equals(data.Name,parts[i],StringComparison.Ordinal))throw new InvalidOperationException("PathAliasDenied");
+    if(!directory && (data.Attributes&~0xA0u)!=0)throw new InvalidOperationException("UnsupportedAttributes");
+    if(!directory) {
+     // Read attributes only; OPEN_EXISTING and OPEN_REPARSE_POINT. No privilege adjustment.
+     using(SafeFileHandle file=CreateFileW(node,0x80,7,IntPtr.Zero,3,0x00200000,IntPtr.Zero)) {
+      if(file.IsInvalid)throw new Win32Exception(Marshal.GetLastWin32Error());
+      byte[] tag=new byte[8];if(!GetFileInformationByHandleEx(file,9,tag,8))throw new Win32Exception(Marshal.GetLastWin32Error());
+      if((BitConverter.ToUInt32(tag,0)&0x400)!=0)throw new InvalidOperationException("LinkDenied");
+      byte[] standard=new byte[24];if(!GetFileInformationByHandleEx(file,1,standard,24))throw new Win32Exception(Marshal.GetLastWin32Error());
+      if(BitConverter.ToUInt32(standard,16)>1)throw new InvalidOperationException("LinkDenied");
+     }
     }
+    Streams(node);
+   }
+  }
+ }
 }
+'@
+    $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($template)))
+    $native='CodexDevToolkit.LifecyclePathV101' -as [type]
+    if(!$native){Add-Type -TypeDefinition $template.Replace('__SOURCE_SHA256__',$hash) -ErrorAction Stop;$native='CodexDevToolkit.LifecyclePathV101' -as [type]}
+    $identity=$native.GetField('ImplementationSha256',[Reflection.BindingFlags]'Public,Static')
+    if(!$identity -or !$identity.IsLiteral -or $identity.FieldType -ne [string] -or $identity.GetRawConstantValue() -cne $hash){throw 'NativePathTypeConflict'}
+}
+Initialize-LcNativePath
+
+function Assert-LcPath([string]$Path,[switch]$Required) {
+    if(!$IsWindows -or $PSVersionTable.PSVersion -lt [version]'7.4'){throw 'UnsupportedHost'}
+    if($Path -cnotmatch '^[A-Za-z]:\\.+'){throw 'AbsoluteLocalPathRequired'}
+    if([IO.DriveInfo]::new($Path.Substring(0,3)).DriveType -ne 'Fixed'){throw 'FixedDriveRequired'}
+    $parts=$Path.Substring(3).Split('\')
+    foreach($part in $parts){Assert-LcPart $part}
+    try {[CodexDevToolkit.LifecyclePathV101]::Check($Path,$parts,[bool]$Required)}
+    catch {if($_.Exception.InnerException){throw $_.Exception.InnerException.Message};throw}
+}
+
 function Resolve-LcRoot([string]$Path) {
     Assert-LcPath $Path -Required
     if (!$Path.StartsWith($script:FixtureRoot+'\',[StringComparison]::Ordinal) -or !(Get-Item -LiteralPath $Path).PSIsContainer) { throw 'SyntheticRootRequired' }

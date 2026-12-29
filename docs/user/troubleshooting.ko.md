@@ -21,6 +21,10 @@ CFG/DOF의 검색 경로·조건 정의·리소스를 보존합니다. 제네릭
 | 미지원 CFG/DOF | 원본 설정과 진단 위치를 유지합니다. 제한된 읽기 조사를 사용하며 설정 삭제로 엄격한 검토를 우회하지 않습니다. |
 | ManagerNamespaceExists | 새 scope는 기존 namespace를 인수할 수 없습니다. PackageRoot 변경은 소유권 문제를 해결하지 않습니다. 기존 설치 작업은 별도로 검토합니다. |
 | host/부모 불일치 | 실제 프로필·SID·컴퓨터와 기존 부모를 확인합니다. HOME 치환, scope 복사, 변경된 식별자의 재핀으로 우회하지 않습니다. |
+| 취소 후 prepared | 준비 상태는 보존됐고 요청 작업은 적용되지 않았습니다. 검증 상태를 읽고 준비되면 같은 작업을 재개하세요. Scope나 receipt를 삭제하지 마세요. |
+| manager receipt 없는 기존 설치 | 편의 명령은 인수할 수 없습니다. 원래 Scope·해시와 검토된 고급 절차를 사용하고 receipt를 수동으로 만들지 마세요. |
+| Release integrity check failed | 별도 체크섬이 확인된 릴리스를 다시 풉니다. runtime·package 지문을 편집하지 마세요. |
+| PathAliasDenied | 실제 디스크의 철자와 대소문자를 사용하세요. 링크·짧은 경로 별칭으로 우회하지 마세요. |
 | unknown / manualRequired / 잔류 잠금 | 쓰기를 중단합니다. scope·receipt·journal·부분 파일·최초 오류를 보존하며 잠금 삭제·반복 apply로 복구를 추정하지 않습니다. |
 | PreparationAlreadyStarted | 제한된 intent 중단을 사용할 수 없습니다. 이 판정은 payload 검증이나 rollback 승인이 아닙니다. 상태를 보존하고 수동 판단합니다. |
 

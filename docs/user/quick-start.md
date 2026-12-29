@@ -2,6 +2,8 @@
 
 [한국어](quick-start.ko.md) · [User guide](README.md)
 
+To install the Skills first, use the [three-command installation flow](installation.md). The following inspection commands are separate and remain read-only.
+
 ## 1. Choose an authorized input
 
 Use Windows/Python 3.13+ and an existing narrow project you are authorized to read. Run from the extracted archive root. No Delphi compiler or Skill installation is required. Replace placeholders with reviewed absolute paths; these commands do not create the sample project.

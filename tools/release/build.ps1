@@ -39,7 +39,7 @@ while($cursor.Length -gt $root.Length){Need ((InspectNode $cursor).PSIsContainer
 Need (!(InspectNode $controlPath).PSIsContainer -and (Get-Item -LiteralPath $controlPath).Length -le 1MB) 'CONTROL_FILE'
 $controlBytes=ReadBounded $controlPath (Get-Item -LiteralPath $controlPath).Length
 $spec=$utf8.GetString($controlBytes)|ConvertFrom-Json -AsHashtable
-Need ($spec.schemaVersion -eq 1 -and $spec.version -ceq '1.0.0' -and $spec.files -is [array] -and $spec.files.Count -gt 0 -and $spec.files.Count -le 400) 'CONTROL_SCHEMA'
+Need ($spec.schemaVersion -eq 1 -and $spec.version -is [string] -and $spec.version -cmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z' -and $spec.files -is [array] -and $spec.files.Count -gt 0 -and $spec.files.Count -le 400) 'CONTROL_SCHEMA'
 $map=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach($row in $spec.files){
     Need ($row.path -is [string] -and $row.path -cmatch '\A[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*\z' -and $row.path.Length -le 220 -and $row.path -cne $control) 'INPUT_PATH'
@@ -67,7 +67,7 @@ function ReadInputs {
             Need (++$count -le 600) 'ENTRY_LIMIT'
             $rel=[IO.Path]::GetRelativePath($root,$path).Replace('\','/')
             # A new local Git database is not release input and is never traversed.
-            if($rel -ceq '.git'){Need ((InspectNode $path).PSIsContainer) 'GIT_DIRECTORY';continue}
+            if($rel -ceq '.git'){[void](InspectNode $path);continue}
             $item=InspectNode $path
             if($item.PSIsContainer){
                 Need (@($map.Keys|Where-Object {$_.StartsWith($rel+'/',[StringComparison]::Ordinal)}).Count -gt 0 -or $control.StartsWith($rel+'/',[StringComparison]::Ordinal)) 'UNLISTED_DIRECTORY'
@@ -104,9 +104,14 @@ function New-PortableZipBytes($Files){
         return ,$memory.ToArray()
     }finally{$memory.Dispose()}
 }
-$files=ReadInputs;$bytes=New-PortableZipBytes $files
+$files=ReadInputs
+Need ($files.Contains('VERSION') -and $utf8.GetString($files['VERSION']).Trim() -ceq $spec.version) 'VERSION_MISMATCH'
+$packageDocument=$utf8.GetString($files['package.json'])|ConvertFrom-Json -AsHashtable
+Need ($packageDocument.packageVersion -ceq $spec.version) 'PACKAGE_VERSION_MISMATCH'
+$bytes=New-PortableZipBytes $files
 Need ((Hash (New-PortableZipBytes (ReadInputs))) -ceq (Hash $bytes)) 'NONREPRODUCIBLE_INPUT'
-$destination=Join-Path $out 'codex-delphi7-toolkit-1.0.0.zip'
+$archiveName='codex-delphi7-toolkit-'+$spec.version+'.zip'
+$destination=Join-Path $out $archiveName
 Write-LcNew $destination $bytes
 Need ((Hash ([IO.File]::ReadAllBytes($destination))) -ceq (Hash $bytes)) 'OUTPUT_CHANGED'
-[ordered]@{status='written';name='codex-delphi7-toolkit-1.0.0.zip';sha256=Hash $bytes;byteLength=$bytes.Length;fileCount=$files.Count;sourceUnchanged=$true}|ConvertTo-Json -Compress
+[ordered]@{status='written';name=$archiveName;sha256=Hash $bytes;byteLength=$bytes.Length;fileCount=$files.Count;sourceUnchanged=$true}|ConvertTo-Json -Compress

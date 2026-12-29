@@ -3,8 +3,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $core = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../delphi7/v2/candidate/core.ps1'))
 $single = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../delphi7/v3/SyntheticLifecycle.psm1'))
-if ((Get-FileHash -LiteralPath $core).Hash -cne '720F9D2B36D01E2A12E6020BE388137CE9D9AD31068B60C15FBC1D73C51F6CF6' -or
-    (Get-FileHash -LiteralPath $single).Hash -cne 'A2A45D02F347D43333CF23CFB5EFD40E1E6328B1AFB1D527EEA25FE7790B1BC4') {
+if ((Get-FileHash -LiteralPath $core).Hash -cne '2CEE2EDB1DF2B820F7C5155C370CC95B6F43B2961E34D1BEA63B41AC40AC9993' -or
+    (Get-FileHash -LiteralPath $single).Hash -cne '75FB5671E1B704989A0A4C7E903503AD2E1C555246E42C0D11002A0AB5BDAADB') {
     throw 'LifecycleDependencyMismatch'
 }
 . $core

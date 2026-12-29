@@ -15,6 +15,8 @@ OS isolation is not qualified for automatic external/untrusted project execution
 - User-modified/non-owned files, unknown transactions and partial state are preserved. Do not edit ownership records, delete locks or repeat apply to force recovery.
 - Content restore is not complete Windows metadata restoration. Full SACL/file-ID restoration and general crash rollback are unsupported.
 - Limited intent abort is available only before preparation; it is not rollback after staging/publication.
+- The convenience manager requires its own intact receipt. Existing v1.0.0 current-user installations without that receipt use their original scope/hash with the advanced API; private legacy installations are not migrated automatically.
+- Use exact on-disk path casing. Native queries consistently reject case aliases that the earlier provider could resolve permissively.
 
 ## Inspection, build and activation
 

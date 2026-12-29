@@ -5,68 +5,68 @@
   "files": [
     {
       "path": "installers/codex-skills/SyntheticSkillSet.psm1",
-      "byteLength": 42534,
-      "sha256": "a79bb660879559d2b5e6cab4e7214db9f06cb62a4235b05ac794d36a77b979b1"
+      "sha256": "66c3b8b1f0a20f9457c089c9ed397a0ac454e25c7a964e8a830d7b47f14f4c21",
+      "byteLength": 42534
     },
     {
       "path": "installers/codex-skills/UserScope.ps1",
-      "byteLength": 7417,
-      "sha256": "638029146253800a98b3ee3f477eb8792dd3741bb09fd29d87c9454719725dcf"
+      "sha256": "638029146253800a98b3ee3f477eb8792dd3741bb09fd29d87c9454719725dcf",
+      "byteLength": 7417
     },
     {
       "path": "installers/codex-skills/PortableScope.ps1",
-      "byteLength": 7342,
-      "sha256": "882eda5c00576adf14f38ceee6fa29fd612fd0727966eea35b88741d15b5d2e3"
+      "sha256": "882eda5c00576adf14f38ceee6fa29fd612fd0727966eea35b88741d15b5d2e3",
+      "byteLength": 7342
     },
     {
       "path": "installers/codex-skills/SharedHomeLayout.psm1",
-      "byteLength": 8239,
-      "sha256": "cf816538ad1ad67062629a64b0a1cb11997f3dc0c6525f1c1f91aba95f7fa455"
+      "sha256": "388099b4fe6c4e200dac2f6bb3baea6e9ef8648e902ff310fa7bd11550f6f113",
+      "byteLength": 8239
     },
     {
       "path": "installers/delphi7/v3/SyntheticLifecycle.psm1",
-      "byteLength": 19501,
-      "sha256": "a2a45d02f347d43333cf23cfb5efd40e1e6328b1afb1d527eea25fe7790b1bc4"
+      "sha256": "75fb5671e1b704989a0a4c7e903503ad2e1c555246e42c0d11002a0ab5bdaadb",
+      "byteLength": 19501
     },
     {
       "path": "installers/delphi7/v2/candidate/core.ps1",
-      "byteLength": 15749,
-      "sha256": "720f9d2b36d01e2a12e6020be388137ce9d9ad31068b60c15fbc1d73c51f6cf6"
+      "sha256": "2cee2edb1df2b820f7c5155c370cc95b6f43b2961e34d1bea63b41ac40ac9993",
+      "byteLength": 15749
     },
     {
       "path": "installers/delphi7/candidate/lifecycle.ps1",
-      "byteLength": 19581,
-      "sha256": "f8a2190fbcddf158ea62eb7884c423b538be887739512f087859f13ae0a73efd"
+      "sha256": "b3986fe0983e6d0a2135e2a80adef3f4718ff296fb64fba637b9b74dfec91579",
+      "byteLength": 23920
     },
     {
       "path": "installers/codex-skills/NativeFileId.ps1",
-      "byteLength": 3368,
-      "sha256": "095900caa8dd8b598180df7e27c54dd9af22ef17a05308789d2503dab6ce84d8"
+      "sha256": "095900caa8dd8b598180df7e27c54dd9af22ef17a05308789d2503dab6ce84d8",
+      "byteLength": 3368
     },
     {
       "path": "installers/codex-skills/CurrentUserScope.ps1",
-      "byteLength": 5839,
-      "sha256": "cd08b88c93afb12850d21593088749959374029c0be15404ef3df9fb3b4cf5f3"
+      "sha256": "cd08b88c93afb12850d21593088749959374029c0be15404ef3df9fb3b4cf5f3",
+      "byteLength": 5839
     },
     {
       "path": "installers/codex-skills/ExplicitSkillSet.ps1",
-      "byteLength": 5265,
-      "sha256": "c644b9f5a79d9a487f85f69216cdf0c53f6cc2dc8660d21bab54db924b5301a9"
+      "sha256": "c644b9f5a79d9a487f85f69216cdf0c53f6cc2dc8660d21bab54db924b5301a9",
+      "byteLength": 5265
     },
     {
       "path": "installers/codex-skills/CurrentUserSkillSet.psm1",
-      "byteLength": 5135,
-      "sha256": "d30f8526daea36f4187c61daeff063cb5a5834840004bc51b58ad70fbc0f9901"
+      "sha256": "b4f85453956b2fbded8b12686bcdee2a3ee2ae49c4c07c6032f229a9ddfed090",
+      "byteLength": 5135
     },
     {
       "path": "installers/codex-skills/current-user-skills.ps1",
-      "byteLength": 3765,
-      "sha256": "5520bbd6bed423da93099097a852aad243055b34302366bdfcdc0709d14e7a95"
+      "sha256": "5520bbd6bed423da93099097a852aad243055b34302366bdfcdc0709d14e7a95",
+      "byteLength": 3765
     },
     {
       "path": "installers/codex-skills/IntentAbort.ps1",
-      "byteLength": 7796,
-      "sha256": "774cd32f6d2c41d5ff920a2829dd8e928a8fe90a0e8ecb659eaae205c6b52d19"
+      "sha256": "774cd32f6d2c41d5ff920a2829dd8e928a8fe90a0e8ecb659eaae205c6b52d19",
+      "byteLength": 7796
     }
   ]
 }

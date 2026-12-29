@@ -23,6 +23,10 @@ Retain CFG/DOF search paths, defines and resources. Do not introduce unsupported
 | Host/parent mismatch | Check live profile, SID, machine and existing parents. Do not substitute HOME, copy another scope or re-pin changed identities. |
 | unknown / manualRequired / leftover lock | Stop writes. Preserve scope, receipts, journal, partial files and the first error. Do not delete locks or repeat apply to infer recovery. |
 | PreparationAlreadyStarted | Limited intent abort is unavailable. The disposition does not validate the payload or authorize rollback. Preserve state for manual assessment. |
+| prepared after cancellation | Preparation remains intact and the requested action was not applied. Read the verified state; rerun the same action when ready. Do not delete scope or receipt files. |
+| Existing installation without manager receipt | The convenience wrapper cannot adopt it. Retain its original scope/hash and use its reviewed advanced procedure; do not recreate a receipt by hand. |
+| Release integrity check failed | Re-extract a separately checksum-verified release. Do not edit the runtime/package fingerprints. |
+| PathAliasDenied | Use the actual on-disk spelling and casing. Do not create a link or short-path alias to bypass checks. |
 
 Do not change UAC/ACLs, borrow tokens or disable security controls to manufacture a successful environment. Low integrity alone does not prove OS isolation. Use supported command-specific host authorization when needed and retain the distinction between access denial and a functional failure.
 

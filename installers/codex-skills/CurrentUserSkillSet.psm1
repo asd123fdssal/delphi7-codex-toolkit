@@ -2,7 +2,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $sharedPath=Join-Path $PSScriptRoot 'SharedHomeLayout.psm1'
-if((Get-FileHash -LiteralPath $sharedPath).Hash -cne 'CF816538AD1AD67062629A64B0A1CB11997F3DC0C6525F1C1F91ABA95F7FA455'){throw 'CurrentUserAdapterDependencyMismatch'}
+if((Get-FileHash -LiteralPath $sharedPath).Hash -cne '388099B4FE6C4E200DAC2F6BB3BAEA6E9EF8648E902FF310FA7BD11550F6F113'){throw 'CurrentUserAdapterDependencyMismatch'}
 $script:Shared=Import-Module $sharedPath -Scope Local -PassThru
 $script:Core=& $script:Shared {$script:SkillSet}
 

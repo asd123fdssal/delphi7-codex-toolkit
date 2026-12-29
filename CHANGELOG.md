@@ -2,6 +2,15 @@
 
 [Project](README.md) · [한국어](README.ko.md) · [Release notes](RELEASE-NOTES.md)
 
+## 1.0.1
+
+- A single management entry point previews and applies Skill lifecycle operations without manual scope JSON, package copying or PlanId transcription.
+- Runtime/package integrity, ownership, fresh transaction plans and existing-user conflict protection remain enforced.
+- Native path metadata queries replace repeated PowerShell provider pipelines without caching mutable observations or reducing publication/commit checks. Exact on-disk casing is enforced consistently.
+- The registration-proposal CLI suppresses bytecode cache creation even when invoked without Python's `-B` flag.
+- Release archive version follows the reviewed manifest, VERSION and package version; ordinary Git worktree metadata is excluded without traversal.
+- English and Korean installation guidance describes the managed workflow and unsupported legacy migration/recovery.
+
 ## 1.0.0
 
 - Delphi 7 task guidance: twelve Skills and five required local references.

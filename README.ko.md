@@ -1,4 +1,4 @@
-# Codex Development Toolkit 1.0.0
+# Codex Development Toolkit 1.0.1
 
 [English](README.md) · [릴리스 노트](RELEASE-NOTES.md)
 
@@ -24,7 +24,16 @@ PowerShell 도구는 PowerShell 7.4 이상, Python 도구는 Windows/Python 3.13
 
 ## 설치
 
-별도 제공한 SHA-256과 ZIP을 대조하고 새 폴더에 풉니다. 상대 경로를 보존하며 [설치 안내](docs/user/installation.ko.md)를 따르세요. 정확한 13파일 runtime과 package의 17개 Skill/참조를 분리합니다. 기존 관리 namespace나 비소유 파일을 인수하지 않습니다.
+별도 제공된 SHA-256과 ZIP을 대조한 뒤 새 폴더에 압축을 풉니다. 해당 폴더의 PowerShell 7.4 이상에서 대상을 확인하고 명시적으로 적용합니다.
+
+```powershell
+$packages = Join-Path $env:LOCALAPPDATA 'CodexToolkitPackages'
+pwsh -NoProfile -File ./Toolkit.ps1 -Action install -PackageRoot $packages
+pwsh -NoProfile -File ./Toolkit.ps1 -Action install -PackageRoot $packages -Apply
+pwsh -NoProfile -File ./Toolkit.ps1 -Action status -PackageRoot $packages
+```
+
+관리 명령은 runtime과 package를 검사하고 17파일 배치, 기존 보호 도구를 통한 누락 부모 준비, Scope·해시·새 PlanId 전달을 처리합니다. `$packages`와 그 기록·백업을 보존하고 압축을 푼 runtime과 분리하세요. JSON 편집이나 해시 복사는 필요 없습니다. 출처 불명·이전 방식의 namespace는 인수하지 않고 거부합니다. 적용 전 [설치·제거 안내](docs/user/installation.ko.md)를 읽으세요. 완료 후 Codex에서 새 대화를 열고, Skill 목록이 갱신되지 않을 때만 정상 재시작하세요.
 
 ## 빠른 시작
 
@@ -58,7 +67,7 @@ pwsh -NoProfile -File ./tools/release/build.ps1 -OutputDirectory '<new-existing-
 
 ## 갱신과 제거
 
-scope에 연결된 새 계획과 정확한 PlanId를 사용합니다. 갱신·복원에는 검토한 package 해시가 필요하며 제거에는 package 인수를 주지 않습니다. 비소유·사용자 수정 파일, 백업·거래 기록을 보존합니다. unknown/manualRequired에서 중단하고 [수명주기 안내](docs/user/installation.ko.md)를 따르세요.
+같은 PackageRoot에서 `Toolkit.ps1 -Action update`, `backup`, `restore`, `uninstall`을 사용합니다. `-Apply` 없이 미리 보고 해당 작업만 적용하세요. 관리 명령이 기존 Scope·새 PlanId·소유권·해시 검사를 이어받습니다. `repair`는 준비 전 가능한 intent-only 중단만 지원하며 일반 복구가 아닙니다. 비소유·사용자 수정 파일과 기록을 보존하고 unknown/manualRequired에서 중단합니다. [수명주기 안내](docs/user/installation.ko.md)를 참고하세요.
 
 ## 제한
 

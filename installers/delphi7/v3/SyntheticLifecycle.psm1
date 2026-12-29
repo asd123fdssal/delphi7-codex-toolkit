@@ -1,6 +1,6 @@
 # Single-entry IR-1 fixture. Never accept a caller-supplied filesystem path.
 $core = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../v2/candidate/core.ps1'))
-if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -cne '720F9D2B36D01E2A12E6020BE388137CE9D9AD31068B60C15FBC1D73C51F6CF6') {
+if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -cne '2CEE2EDB1DF2B820F7C5155C370CC95B6F43B2961E34D1BEA63B41AC40AC9993') {
     throw 'V2CoreFingerprintMismatch'
 }
 . $core

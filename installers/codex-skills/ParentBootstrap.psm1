@@ -2,7 +2,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $dependency=Join-Path $PSScriptRoot 'SyntheticSkillSet.psm1'
-if((Get-FileHash -LiteralPath $dependency).Hash -cne 'A79BB660879559D2B5E6CAB4E7214DB9F06CB62A4235B05AC794D36A77B979B1'){throw 'BootstrapDependencyMismatch'}
+if((Get-FileHash -LiteralPath $dependency).Hash -cne '66C3B8B1F0A20F9457C089C9ED397A0AC454E25C7A964E8A830D7B47F14F4C21'){throw 'BootstrapDependencyMismatch'}
 $script:Core=Import-Module $dependency -Scope Local -PassThru
 
 function New-BootstrapDirectory([string]$Path) {

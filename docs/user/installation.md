@@ -2,6 +2,27 @@
 
 [한국어](installation.ko.md) · [User guide](README.md) · [Known Issues](known-issues.md)
 
+## Recommended: one management command
+
+Verify the release ZIP checksum, extract into a new folder, and open PowerShell 7.4+ there. Choose a durable package directory whose parent exists, outside the extracted runtime and the managed Skill/configuration directories:
+
+```powershell
+$packages = Join-Path $env:LOCALAPPDATA 'CodexToolkitPackages'
+pwsh -NoProfile -File ./Toolkit.ps1 -Action install -PackageRoot $packages
+pwsh -NoProfile -File ./Toolkit.ps1 -Action install -PackageRoot $packages -Apply
+pwsh -NoProfile -File ./Toolkit.ps1 -Action status -PackageRoot $packages
+```
+
+The first command previews user, targets and changes. `-Apply` authorizes the displayed action and its confirmation prompts; `-WhatIf` always previews. The wrapper verifies runtime13 and package17, stages immutable package copies, prepares missing loader parents through the existing guarded tool, and carries canonical scope hashes and fresh PlanIds internally. Manual JSON editing, package copying and hash transcription are unnecessary. Keep PackageRoot, its scope/management receipt, packages, transaction history and backups.
+
+Use the same PackageRoot for `-Action backup`, `update`, `restore`, `uninstall` or `repair`; preview first and then add `-Apply`. Backup selects a free `bN` when omitted; record the returned identifier. Restore requires `-Backup bN`. Update uses the new release's verified runtime. Removal checks managed-file absence and preserves non-owned files, packages, backups and history. `repair` only offers the existing eligible intent-only abort before preparation, not general crash rollback. `-Confirm:$false` suppresses prompts only; it does not disable protection checks.
+
+The convenience wrapper requires its own intact management receipt. It refuses older/unknown installations without that receipt instead of adopting them. An existing v1.0.0 **current-user** installation can still use the advanced engine contract below with its original approved scope/hash; do not regenerate those records. Early-development/legacy namespace migration remains unsupported.
+
+After installation, open a new Codex conversation and check the twelve enabled `delphi7*` Skills and actual guidance use. Restart Codex normally only if it retains a stale list. Discovery is not proof of loading or correct application. No Codex configuration, existing AGENTS.md, Delphi or MCP setting is changed.
+
+The following sections describe the **advanced manual API**; they are not additional steps required by the management command.
+
 ## Scope and prerequisites
 
 Use Windows/NTFS and PowerShell 7.4+. The built-in Administrator account is the primary environment. Other PCs, new users and standard-user/non-elevated sessions are untested. Current-PC lifecycle checks use synthetic hosts; earlier first installation/discovery for an actual user does not qualify the latest actual-user lifecycle.

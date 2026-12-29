@@ -2,6 +2,8 @@
 
 [English](quick-start.md) · [사용자 안내](README.ko.md)
 
+Skill을 먼저 설치하려면 [간단한 설치 절차](installation.ko.md)를 사용하세요. 아래 프로젝트 조사 명령은 설치와 별개이며 읽기 전용입니다.
+
 ## 1. 허용된 입력 선택
 
 Windows/Python 3.13 이상에서 이미 존재하고 읽기 허용된 좁은 프로젝트를 사용합니다. 압축을 푼 배포 루트에서 실행하며 Delphi나 Skill 설치는 필요하지 않습니다. placeholder를 검토한 절대 경로로 바꾸세요. 예제는 프로젝트를 생성하지 않습니다.

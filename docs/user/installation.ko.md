@@ -2,6 +2,27 @@
 
 [English](installation.md) · [사용자 안내](README.ko.md) · [알려진 제한](known-issues.md)
 
+## 권장: 하나의 관리 명령
+
+릴리스 ZIP의 체크섬을 확인하고 새 폴더에 압축을 푼 뒤 PowerShell 7.4 이상을 엽니다. 부모가 존재하고 압축을 푼 runtime 및 Skill/설정 관리 경로와 분리된 영구 package 디렉터리를 선택합니다.
+
+```powershell
+$packages = Join-Path $env:LOCALAPPDATA 'CodexToolkitPackages'
+pwsh -NoProfile -File ./Toolkit.ps1 -Action install -PackageRoot $packages
+pwsh -NoProfile -File ./Toolkit.ps1 -Action install -PackageRoot $packages -Apply
+pwsh -NoProfile -File ./Toolkit.ps1 -Action status -PackageRoot $packages
+```
+
+첫 명령은 사용자·대상·변경 내용을 표시합니다. `-Apply`로 표시된 작업을 허용하고 확인 프롬프트에 응답합니다. `-WhatIf`는 항상 미리보기입니다. 관리 명령이 runtime13과 package17 검증, 불변 package 사본 배치, 기존 보호 도구를 통한 누락 부모 준비, 정규 Scope 해시와 새 PlanId 전달을 처리합니다. JSON 편집·package 수동 복사·해시 전사는 필요 없습니다. PackageRoot와 Scope/관리 receipt·package·거래 이력·백업을 보존하세요.
+
+같은 PackageRoot로 `-Action backup`, `update`, `restore`, `uninstall`, `repair`를 사용합니다. 먼저 미리 본 뒤 `-Apply`를 추가하세요. 백업 번호를 생략하면 사용하지 않은 `bN`을 선택하므로 반환 번호를 기록합니다. 복원에는 `-Backup bN`이 필요합니다. 갱신은 새 릴리스의 검증된 runtime에서 실행합니다. 제거 후 관리 파일 부재를 확인하며 비소유 파일·package·백업·이력은 보존합니다. `repair`는 준비 시작 전 가능한 intent-only 중단만 지원하며 일반 강제 종료 복구가 아닙니다. `-Confirm:$false`는 프롬프트만 생략하고 보호 검사는 유지합니다.
+
+편의 명령에는 그 명령이 작성한 온전한 관리 receipt가 필요합니다. receipt 없는 이전/불명 설치는 인수하지 않고 거부합니다. 기존 v1.0.0 **current-user** 설치는 원래 승인된 Scope·해시로 아래 고급 엔진 계약을 계속 사용할 수 있습니다. 원래 기록을 재생성하지 마세요. 초기 개발/legacy namespace 마이그레이션은 미지원입니다.
+
+설치 후 새 Codex 대화에서 `delphi7*` 12종의 활성 상태와 실제 지침 사용을 확인하세요. 오래된 목록이 남을 때만 정상 재시작합니다. 발견은 로딩·정확한 적용의 증명이 아닙니다. Codex 설정·기존 AGENTS.md·Delphi·MCP 설정은 변경하지 않습니다.
+
+아래는 **고급 수동 API** 설명이며 관리 명령 사용자가 추가로 수행할 절차가 아닙니다.
+
 ## 범위와 준비
 
 Windows/NTFS·PowerShell 7.4 이상이 필요하며 기본 Administrator 계정을 우선합니다. 다른 PC·신규 사용자·일반 사용자/비상승은 미검증입니다. 현재 PC의 수명주기 검증은 합성 호스트를 사용합니다. 과거 실제 사용자 최초 설치·발견이 최신 실제 사용자 전체 수명주기 성공을 뜻하지 않습니다.

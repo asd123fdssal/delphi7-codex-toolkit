@@ -2,7 +2,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $v1Path=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../candidate/lifecycle.ps1'))
-if ((Get-FileHash -LiteralPath $v1Path -Algorithm SHA256).Hash -cne 'F8A2190FBCDDF158EA62EB7884C423B538BE887739512F087859F13AE0A73EFD') { throw 'V1HelperFingerprintMismatch' }
+if ((Get-FileHash -LiteralPath $v1Path -Algorithm SHA256).Hash -cne 'B3986FE0983E6D0A2135E2A80ADEF3F4718FF296FB64FBA637B9B74DFEC91579') { throw 'V1HelperFingerprintMismatch' }
 . $v1Path
 $script:V2Root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $script:FixtureRoot=Join-Path $script:V2Root 'tests\runtime'
