@@ -1,11 +1,34 @@
-# Public static regression tests
+# Public synthetic tests
 
-Use Windows with PowerShell 7.4 or newer. No Delphi compiler, credentials, business project or private evidence is required.
+Use Windows, PowerShell 7.4+ and Python 3.13+. The suites use original synthetic inputs; no Delphi compiler, credentials, business project or installed user Skills are required. Run commands from the extracted Toolkit root.
+
+| Suite | Cases | Scope |
+|---|---:|---|
+| Static inspection | 90 | Encoding, compatibility and PAS-DFM checks; JSON, process exits and input hashes |
+| Project analysis | 40 | Dependency candidates, external registration and CFG/DOF diagnostics; one optional frozen-baseline comparison may be skipped when that baseline is unavailable |
+| Skill closure | 16 | Actual protected module and native path checks over separate synthetic copies; fixed mapping, relative links, anchors and rejection cases |
+| Release inventory | 11 | Synthetic inventory consistency and rejection cases; test-specific mocks are not runtime/host qualification |
+
+A skipped test is not a pass. Counts describe cases, not supported environments or a quality percentage. These suites do not establish Delphi compilation, example execution, OS isolation, actual compiler dependency selection or automatic Skill application.
+
+## Commands
 
 ```powershell
 pwsh -NoProfile -File ./tests/run.ps1
+python -B -m unittest discover -s tests/project -p 'test_*.py'
+pwsh -NoProfile -File ./tests/lifecycle/test-skill-closure.ps1
+python -I -B tools/release/verify-source.py --distribution
+python -I -B -m unittest discover -s tests/release -p 'test_*.py'
 ```
 
-The runner creates a new temporary evidence directory, runs each suite in a separate PowerShell process, and returns JSON plus exit code 0 (all checks passed) or 1 (failure). It preserves stdout/stderr and checks source hashes. Each suite creates original synthetic inputs and compares their bytes before/after inspection. Evidence is retained for diagnosis. An optional `-EvidenceDirectory` must name a new directory outside the source checkout.
+`tests/run.ps1` runs the three static suites, not every suite in the table. It creates a new temporary evidence directory, uses separate PowerShell processes, preserves stdout/stderr and checks source hashes. Its optional `-EvidenceDirectory` must name a new directory outside the source checkout. JSON and exit 0/1 distinguish success/failure.
 
-These tests establish bounded static inspection behavior, not Delphi compilation, runtime correctness, OS isolation or automatic Skill application.
+The closure suite accepts optional `-ToolkitRoot`, `-EvidenceDirectory` and `-CaseFilter`. It imports the real module and invokes only the closure check on newly created synthetic packages. It performs no install, update, restore or removal. A native access refusal is a blocked/failed observation, not a successful check and not permission to weaken the path guard. Full raw results identify the tested module hash and unchanged inputs. `-CaseFilter` supports focused rechecks; a subset result is not a fresh full-suite pass.
+
+Python suites use the standard-library unittest runner and preserve the distinction between failure and skip. The optional project baseline comparison uses `D7_TEST_BASELINE_ROOT` only when a reviewed frozen source is available; an ordinary archive user need not supply it. `verify-source.py --distribution` checks an extracted ZIP; omit `--distribution` in a development checkout that includes the CI file. This stable-tree audit is separate from the 11 synthetic inventory rejection tests and is not an installation authorization or concurrent-path isolation gate.
+
+## Evidence boundaries
+
+The local 1.1.0 work also includes 32 cross-version lifecycle checks using a synthetic Home, covering backup/update/restore/removal. This is separate lifecycle evidence, not an actual-user upgrade or a claim that the public closure suite exercises those operations. No actual-user installation/update or Delphi compilation was performed for this release. The 28 documented Pascal example blocks have declaration/static review only.
+
+The development repository includes `.github/workflows/public-checks.yml`; the distribution ZIP deliberately excludes CI configuration. Public tests remain in both layouts. Corresponding commands were checked locally; no GitHub-hosted workflow run or full workflow-parser validation was performed. Preserve first failures and retained evidence rather than turning unexecuted, skipped or blocked work into passes.

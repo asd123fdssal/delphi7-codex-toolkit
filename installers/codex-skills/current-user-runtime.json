@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "installers/codex-skills/SyntheticSkillSet.psm1",
-      "sha256": "66c3b8b1f0a20f9457c089c9ed397a0ac454e25c7a964e8a830d7b47f14f4c21",
-      "byteLength": 42534
+      "sha256": "8816c35cb753296bd54af7ae954c76200f5205cf34842ea563cadaf837d324c3",
+      "byteLength": 44114
     },
     {
       "path": "installers/codex-skills/UserScope.ps1",
@@ -20,7 +20,7 @@
     },
     {
       "path": "installers/codex-skills/SharedHomeLayout.psm1",
-      "sha256": "388099b4fe6c4e200dac2f6bb3baea6e9ef8648e902ff310fa7bd11550f6f113",
+      "sha256": "3b2b5966de78503465b63a511fd70a358abc9c42b52603963a339f9d878b7473",
       "byteLength": 8239
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "path": "installers/codex-skills/CurrentUserSkillSet.psm1",
-      "sha256": "b4f85453956b2fbded8b12686bcdee2a3ee2ae49c4c07c6032f229a9ddfed090",
+      "sha256": "7be2968e223a5dee8ea14eaf04cf4d6b439e28d9f367f611f25f607050248105",
       "byteLength": 5135
     },
     {

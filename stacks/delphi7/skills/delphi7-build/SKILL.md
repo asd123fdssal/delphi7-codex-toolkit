@@ -22,3 +22,7 @@ Use [build evidence and failure handling](references/build-evidence.md) when pre
 Compare the actual Delphi 7 DCC32 invocation for the fixed inputs with its exit code, diagnostics and evidence that this run generated the expected artifacts. If an influential dependency's actual selection—or its uniqueness across all controlled effective search paths—cannot be established, defer success assessment even with exit code 0 because configuration equivalence is unverified.
 
 Static checks, a successful MCP response or pre-existing files do not establish build success. Distinguish failure, insufficient evidence and unperformed work; do not retry automatically. Execution, regressions and IDE loading require separate verification.
+
+## Examples on demand
+
+Load only the relevant section of the [DPR, DPK and conditional examples](references/build-inputs.md#project-examples). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

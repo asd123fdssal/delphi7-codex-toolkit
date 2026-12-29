@@ -30,3 +30,7 @@ For external-thread or direct Win32 entry, inspect System.pas `BeginThread`/`Thr
 4. Relying only on the wait in `inherited Destroy` can free subclass fields before `Execute` stops accessing them. Establish the end of worker/callback access before freeing fields. Do not replace cooperative shutdown with forced termination.
 
 For immediate shutdown, cancellation while blocked, form closure during a callback and worker exceptions, show wait-release order and last access. Hold changes without API, wake-up or lifetime evidence. Confirm permission, backups and encoding/BOM/CRLF preservation; protect public contracts, PAS–DFM links, binary DFM, CFG/DOF and RES. Do not report a build without actual DCC32 evidence. Static-only analysis leaves deadlock reproduction and post-fix execution unverified.
+
+## Examples on demand
+
+Load only the relevant section of the [thread startup, UI delivery and shutdown examples](../delphi7/references/compatibility.md#threading). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

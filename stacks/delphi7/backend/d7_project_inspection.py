@@ -1,32 +1,42 @@
 """Bounded read-only inventory, deliberately separate from build acceptance.
 
 Never choose compiler search paths or promote uncertain configuration/encoding.
-Only literal references inside the specified tree can be read. Reports are private.
+Only literal in-tree candidates or exact registered external files can be read.
+Reports retain local paths and should be handled as private inspection evidence.
 """
+from collections import deque
 from pathlib import Path
 import re
 
 from .d7_config_inventory import inventory_config, compare_configurations
 from .d7_dependency_summary import summarize_dependencies
+from .d7_external_inventory import ExternalInventory
 from .d7_project_inputs import _Project, _relative, _lex, _decode, _IDENT, configuration_support
 from .d7_paths import Rejected, ReadBudget, check, child, evidence
 
 
 _CONFIG_HINT_LOOKUPS = 2048
 _CONFIG_HINT_RESULTS = 512
+_CANDIDATE_LOOKUPS = 8192
 
 
 class _Inspection:
-    def __init__(self, root, codecs):
+    def __init__(self, root, codecs, external_inventory=None):
         self.project = _Project(root, codecs)
         self.result = dict(schemaVersion='d7.project-inspection.v1', state='inspectionPartial',
                            approvalGranted=False, executionEnabled=False, writeEnabled=False,
                            configurationEquivalent=False, dependencyClosureVerified=False,
                            configurations=[], configurationPaths=[], files=[], dependencies=[], issues=[], pins=[])
         self.seen = set()
-        self.queue = []
+        self.queue = deque()
         self.references = 0
         self.declared_units = {}
+        self.unit_headers = {}
+        self.lookups = 0
+        self.result['candidateLookupTruncated'] = False
+        self.external = ExternalInventory(external_inventory, self.project.root)
+        self.result['externalInventory'] = self.external.report
+        self.result['compilerSelectionVerified'] = False
 
     def issue(self, code, file, **details):
         check(len(self.result['issues']) < 2048, 'inspectionIssueLimit')
@@ -36,7 +46,7 @@ class _Inspection:
         p = self.project
         check(len(p.pins) < 512, 'projectFileLimit')
         info = evidence(child(p.root, str(path)), budget=p.text_budget)
-        pin = {k: info[k] for k in ('path', 'length', 'sha256')}
+        pin = {k: info[k] for k in ('path', 'length', 'sha256', 'volumeFileId')}
         check(path not in p.pins or p.pins[path] == pin, 'inspectionInputsChanged')
         p.pins[path] = pin
         raw = p.text_budget.raw
@@ -63,14 +73,52 @@ class _Inspection:
                        action='Supply a per-file reading assumption; do not convert source bytes.')
             return None
 
+    def pin_binary(self, path):
+        if path in self.project.pins:
+            return
+        check(len(self.project.pins) < 512, 'projectFileLimit')
+        info = evidence(child(self.project.root, str(path)), budget=self.project.data_budget)
+        self.project.pins[path] = {k: info[k] for k in ('path', 'length', 'sha256', 'volumeFileId')}
+
+    def candidate_folders(self, owner, kind, explicit):
+        # This is a list of inspected locations, not DCC32 search precedence.
+        rows = [dict(path=Path(), source='projectRoot')]
+        if not explicit:
+            if owner.parent != Path():
+                rows.append(dict(path=owner.parent, source='ownerDirectory'))
+            for setting in self.result['configurationPaths']:
+                if setting['kind'] != kind:
+                    continue
+                for value in setting['values']:
+                    if value['status'] == 'inTreeDirectory':
+                        rows.append(dict(path=Path(value['relative']), source='recordedSearchPath',
+                                         file=setting['file'], line=setting['line'], position=value['position']))
+        return rows
+
+    def find_candidate(self, path, owner):
+        if self.lookups >= _CANDIDATE_LOOKUPS:
+            if not self.result['candidateLookupTruncated']:
+                self.issue('candidateLookupLimit', owner)
+                self.result['candidateLookupTruncated'] = True
+            return None
+        self.lookups += 1
+        try:
+            return self.project.find(path)
+        except (Rejected, OSError) as exc:
+            self.issue(str(exc) if isinstance(exc, Rejected) else 'candidateReadFailed', owner)
+            return None
+
     def reference(self, owner, kind, name, target, explicit=False, conditions=(), conditions_known=True):
         self.references += 1
         check(self.references <= 2048, 'dependencyLimit')
         row = dict(owner=str(owner), kind=kind, name=name, explicit=explicit,
+                   status='unresolvedInInspectedFolders',
                    selectionVerified=False, condition='notEvaluated',
                    conditions=list(conditions), conditionsContext=(
                        'lexicalFileOnly' if conditions_known else 'unavailableAfterUnsupportedConditional'))
         self.result['dependencies'].append(row)
+        row.update(candidateOnly=True, compilerSelectionVerified=False)
+        row['externalCandidates'] = self.external.candidates(kind, name) if not explicit else []
         if kind == 'package':
             row['status'] = 'externalNotInspected'
             return
@@ -86,10 +134,21 @@ class _Inspection:
             row['status'] = 'unsupportedFileType'
             return
         row['reference'] = str(relative)
-        # Configured/IDE/external search directories are never traversed here.
-        folders = {Path()} if explicit else {Path(), owner.parent}
-        candidates = sorted({found for folder in folders
-                             if (found := self.project.find(folder / relative)) is not None}, key=str)
+        # Read only recorded in-tree search directories. All candidates are retained;
+        # neither these directories nor a name hint choose the compiler's input.
+        locations = self.candidate_folders(owner, kind, explicit)
+        row['inspectedLocations'] = [dict(item, path=str(item['path'])) for item in locations]
+        row['searchOrderVerified'] = False
+        folders = list(dict.fromkeys(item['path'] for item in locations))
+        candidates = []
+        for folder in folders:
+            try:
+                found = self.find_candidate(folder / relative, owner)
+                if found is not None and found not in candidates:
+                    candidates.append(found)
+            except (Rejected, OSError) as exc:
+                self.issue(str(exc) if isinstance(exc, Rejected) else 'candidateReadFailed', owner,
+                           reference=name)
         local_candidates = set(candidates)
         if kind == 'unit' and not explicit:
             candidates = sorted(set(candidates) | self.declared_units.get(name.casefold(), set()), key=str)
@@ -99,61 +158,54 @@ class _Inspection:
         declared = self.declared_units.get(name.casefold(), set()) if kind == 'unit' else set()
         row['candidateEvidence'] = [dict(path=str(p), sources=(
             (['literalProjectPath'] if explicit and p in local_candidates else []) +
-            (['rootOrOwnerRelative'] if not explicit and p in local_candidates else []) +
+            (['inspectedLocalLocation'] if not explicit and p in local_candidates else []) +
             (['entryDeclaration'] if p in declared else []))) for p in candidates]
         if kind == 'unit':
             compiled = {(folder / relative).with_suffix('.dcu') for folder in folders}
             compiled.update(p.with_suffix('.dcu') for p in candidates)
             row['dcuCandidates'] = list(map(str, sorted({found for p in compiled
-                if (found := self.project.find(p)) is not None}, key=str)))
+                if (found := self.find_candidate(p, owner)) is not None}, key=str)))
+            for binary in row['dcuCandidates']:
+                try:
+                    self.pin_binary(Path(binary))
+                except (Rejected, OSError) as exc:
+                    row.setdefault('candidateErrors', []).append(dict(path=binary,
+                        code=str(exc) if isinstance(exc, Rejected) else 'candidateReadFailed'))
         if not candidates:
             row['status'] = 'unresolvedInInspectedFolders'
             return
-        if len(candidates) > 1:
-            row['status'] = 'ambiguousCandidates'
-            return
-        row['status'] = 'localCandidate'
-        candidate = candidates[0]
-        if kind in ('unit', 'include'):
-            if candidate not in self.seen:
-                self.seen.add(candidate)
-                self.queue.append(candidate)
-        else:
-            check(len(self.project.pins) < 512, 'projectFileLimit')
-            info = evidence(child(self.project.root, str(candidate)), budget=self.project.data_budget)
-            pin = {k: info[k] for k in ('path', 'length', 'sha256')}
-            check(candidate not in self.project.pins or self.project.pins[candidate] == pin,
-                  'inspectionInputsChanged')
-            self.project.pins[candidate] = pin
+        row['status'] = 'ambiguousCandidates' if len(candidates) > 1 else 'localCandidate'
+        for candidate in candidates:
+            if kind in ('unit', 'include'):
+                if candidate not in self.seen:
+                    self.seen.add(candidate)
+                    self.queue.append(candidate)
+            else:
+                try:
+                    self.pin_binary(candidate)
+                except (Rejected, OSError) as exc:
+                    row.setdefault('candidateErrors', []).append(dict(path=str(candidate),
+                        code=str(exc) if isinstance(exc, Rejected) else 'candidateReadFailed'))
 
     def source(self, path, text):
         # Lexer handles strings/comments; directives are reported, not executed.
         tokens = []
-        implementation, uses_clause = False, False
         try:
             for token in _lex(text):
-                # Stop after implementation imports/directives. The remaining
-                # declarations, method bodies and their includes are not scanned.
-                if path.suffix.lower() == '.pas' and implementation:
-                    if not uses_clause and token[0] != 'directive':
-                        if token[0] == 'word' and token[1].lower() == 'uses':
-                            uses_clause = True
-                        else:
-                            break
-                    elif uses_clause and token == ('symbol', ';'):
-                        uses_clause = False
                 self.project.remaining_tokens -= 1
                 check(self.project.remaining_tokens >= 0, 'tokenLimit')
                 tokens.append(token)
-                if token[0] == 'word' and token[1].lower() == 'implementation':
-                    implementation = True
         except Rejected as exc:
-            if str(exc) == 'tokenLimit':
-                raise
             # Only already-yielded tokens are trustworthy. Retain complete
             # prefix references, but never resume lexing beyond the error.
             self.issue(str(exc), path, inspectedRegion='lexicalPrefixOnly',
                        remainderInspected=False)
+        header = [t for t in tokens[:16] if t[0] != 'directive']
+        if len(header) >= 2 and header[0][0] == header[1][0] == 'word':
+            if header[0][1].lower() in ('unit', 'program', 'library', 'package'):
+                self.unit_headers[str(path)] = header[1][1]
+                if path.suffix.lower() in ('.dpr', '.dpk'):
+                    self.result['entryKind'] = header[0][1].lower()
         conditions = []
         conditions_known = True
 
@@ -316,12 +368,16 @@ class _Inspection:
                 if kind == 'output':
                     row['values'].append(dict(position=number, relative=str(relative), status='outputNotOpened'))
                     continue
-                found = self.project.find(relative)
-                if found is None:
-                    row['values'].append(dict(position=number, relative=str(relative), status='missingInTree'))
-                else:
-                    evidence(child(self.project.root, str(found)), True)
-                    row['values'].append(dict(position=number, relative=str(found), status='inTreeDirectory'))
+                try:
+                    found = self.project.find(relative)
+                    if found is None:
+                        row['values'].append(dict(position=number, relative=str(relative), status='missingInTree'))
+                    else:
+                        evidence(child(self.project.root, str(found)), True)
+                        row['values'].append(dict(position=number, relative=str(found), status='inTreeDirectory'))
+                except (Rejected, OSError) as exc:
+                    row['values'].append(dict(position=number, relative=str(relative), status='notInspected'))
+                    self.issue(str(exc) if isinstance(exc, Rejected) else 'configurationPathReadFailed', path)
 
     def configured_unit_hints(self):
         # Directory-entry hints only: never open/parse the leaf, select a unit,
@@ -389,17 +445,25 @@ class _Inspection:
         self.queue.append(path)
         self.seen.add(path)
         while self.queue:
-            current = self.queue.pop(0)
-            text = self.read_text(current)
-            if text is not None:
-                self.source(current, text)
+            current = self.queue.popleft()
+            try:
+                text = self.read_text(current)
+                if text is not None:
+                    self.source(current, text)
+            except (Rejected, OSError) as exc:
+                if str(exc) in ('inspectionInputsChanged', 'fileChanged'):
+                    raise
+                self.issue(str(exc) if isinstance(exc, Rejected) else 'candidateReadFailed', current,
+                           remainderInspected=False)
         self.configured_unit_hints()
         # Recheck every read file from a verified handle before returning the report.
         budget = ReadBudget()
         for pin in self.project.pins.values():
             now = evidence(Path(pin['path']), budget=budget)
-            check(all(now[k] == pin[k] for k in ('length', 'sha256')), 'inspectionInputsChanged')
+            check(all(now[k] == pin[k] for k in ('length', 'sha256', 'volumeFileId')), 'inspectionInputsChanged')
+        self.external.revalidate()
         self.result['pins'] = list(self.project.pins.values())
+        self.classify_candidates()
         try:
             self.result['dependencySummary'] = summarize_dependencies(self.result['dependencies'])
         except ValueError as exc:
@@ -411,16 +475,53 @@ class _Inspection:
             configurationIssues=sum(len(c['issues']) for c in self.result['configurations']),
             configurationTruncated=any(c['truncated'] for c in self.result['configurations']),
             unresolved=sum(d['status'] != 'localCandidate' for d in self.result['dependencies']))
+        self.result['summary'].update(candidateLookups=self.lookups, candidateLookupLimit=_CANDIDATE_LOOKUPS,
+            classifiedUnresolved=sum(d['classification'] == 'unresolved' for d in self.result['dependencies']))
         self.result['limitations'] = ['literalReferencesOnly', 'conditionsAndSearchPrecedenceNotEvaluated',
-            'unitImplementationTailAfterImportsNotScanned',
-            'externalDependenciesNotRead', 'nonAsciiCodecsAreReadingAssumptions',
+            'externalFilesOnlyFromExplicitPinnedInventory', 'externalSourceContentsNotParsed',
+            'provenanceIsUnauthenticatedCallerAssertion', 'nonAsciiCodecsAreReadingAssumptions',
             'notABuildManifest', 'notCompilerOrIdeEquivalence']
         return self.result
 
+    def classify_candidates(self):
+        for row in self.result['dependencies']:
+            source = row.get('candidates', [])
+            compiled = row.get('dcuCandidates', [])
+            external = row.get('externalCandidates', [])
+            paths = source + compiled
+            row['candidatePins'] = [self.project.pins[Path(p)] for p in paths
+                                    if Path(p) in self.project.pins]
+            mismatch = [p for p in source if row['kind'] == 'unit' and p in self.unit_headers
+                        and self.unit_headers[p].casefold() != row['name'].casefold()]
+            row['unitDeclarationMismatches'] = mismatch
+            row['possibleShadowing'] = bool(paths and external) or len(source) > 1
+            row['verificationBasis'] = 'candidateLocationsAndPinnedBytesOnly'
+            row['provenanceAuthenticated'] = False
+            if row.get('candidateErrors') or any(Path(p) not in self.project.pins for p in paths):
+                category = 'unresolved'
+            elif mismatch or (source and compiled) or (paths and external):
+                category = 'conflicting'
+            elif len(paths) > 1:
+                category = 'ambiguous'
+            elif paths:
+                category = 'projectUnit' if row['kind'] == 'unit' else 'projectFile'
+            elif external:
+                suffixes = {Path(r['relative']).suffix.lower() for r in external}
+                if '.pas' in suffixes and '.dcu' in suffixes:
+                    category = 'conflicting'
+                elif len(external) > 1:
+                    category = 'ambiguous'
+                else:
+                    category = external[0]['classification']
+                row['verificationBasis'] = 'callerDeclaredProvenanceAndPinnedBytesOnly'
+            else:
+                category = 'unresolved'
+            row['classification'] = category
 
-def inspect_project(project_root, entry, *, codecs):
+
+def inspect_project(project_root, entry, *, codecs, external_inventory=None):
     """Read metadata/literal candidates only; no compiler/work root or execution path."""
     try:
-        return _Inspection(project_root, codecs).run(entry)
+        return _Inspection(project_root, codecs, external_inventory).run(entry)
     except OSError:
         raise Rejected('inputInspectionFailed') from None

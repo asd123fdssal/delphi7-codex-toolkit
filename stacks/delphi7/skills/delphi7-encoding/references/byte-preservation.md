@@ -29,3 +29,77 @@ An unknown encoding may then remain unknown while a local byte range is replaced
 3. Obtain an original-byte backup in an authorized location; verify its hash and recovery procedure. Prepare the entire set before linked-file changes.
 4. Choose local replacement boundaries that do not split multibyte characters or CRLF pairs. Construct expected bytes from unchanged original regions and replacement bytes; for a conversion use the authorized full expected result. Recheck path boundaries and original hashes immediately before writing. Do not overwrite a changed input.
 5. Reread immediately after saving and compare all bytes to the expected result: BOM, newlines, final newline, characters and bytes outside the change. Record SHA-256. Do not automatically overwrite or retry after a mismatch. Recover only within authorization, with an intact backup and proof that the current file has not changed since this write; compare the restored result with the original hash.
+
+
+## Byte-examples
+
+These original examples were checked against Delphi 7 declarations only; no compilation or file operation was performed. They illustrate raw bytes, not encoding conversion. Include `Classes, SysUtils` for the first example.
+
+### Read bytes without newline or encoding conversion
+
+```pascal
+function ReadSmallFileBytes(const FileName: string): AnsiString;
+var
+  Input: TFileStream;
+  Count: Integer;
+begin
+  Input := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
+  try
+    if Input.Size > 16 * 1024 * 1024 then
+      raise Exception.Create('Input exceeds this example limit');
+    Count := Integer(Input.Size);
+    SetLength(Result, Count);
+    if Count > 0 then Input.ReadBuffer(Result[1], Count);
+  finally
+    Input.Free;
+  end;
+end;
+```
+
+The returned AnsiString is a byte container; it can contain NUL and is not a C string. No BOM or CRLF is removed, and no Unicode decoding is implied. The caller separately establishes path authorization, file identity, unchanged hashes and confirmed format. This fragment is not a reparse/hardlink/path-protection implementation. It uses Delphi 7's ANSI filename API; Korean paths require representability in the process ACP or an independently checked Wide API implementation.
+
+### Write exact bytes to an already owned output
+
+With `Classes`, this fragment writes to an already authorized caller-owned stream at its current position. It neither opens nor truncates an existing user file, and does not close the borrowed stream.
+
+```pascal
+procedure WriteExactBytes(Output: TStream; const Bytes: AnsiString);
+begin
+  if Length(Bytes) > 0 then
+    Output.WriteBuffer(Bytes[1], Length(Bytes));
+end;
+```
+
+The caller must create a dedicated approved output, arrange `try...finally` cleanup, validate the final full bytes/hash and handle partial write failure. Writing is not atomic. Do not substitute `TStringList.LoadFromFile/SaveToFile` when byte preservation matters. Do not use `fmCreate` on an original file just to try this example.
+
+### ANSI buffer capacity without splitting a Korean character
+
+For already strictly validated CP949 text, reject an oversized whole value rather than truncating at an arbitrary byte. This routine is independent of the current ACP; it copies bytes and performs no codec detection. An embedded NUL is rejected because the destination contract is NUL-terminated.
+
+```pascal
+function TryCopyAnsiZ(const Source: AnsiString;
+  var Destination: array of AnsiChar): Boolean;
+var
+  Count: Integer;
+begin
+  Result := False;
+  Count := Length(Source);
+  if Count >= Length(Destination) then Exit;
+  if Pos(#0, Source) <> 0 then Exit;
+  if Count > 0 then Move(Source[1], Destination[0], Count);
+  Destination[Count] := #0;
+  Result := True;
+end;
+```
+
+Synthetic CP949 bytes for `한글` are `C7 D1 B1 DB`; four data bytes require at least five destination bytes including the terminator. A four-byte destination must return False without changing any byte; five bytes must preserve all four source bytes and append NUL. This describes expected cases, not executed Delphi results. `Length(AnsiString)` counts bytes, and `Copy(S, 1, N)` can split a multibyte character. `SysUtils.ByteType` depends on the runtime locale setup and does not independently validate an arbitrary file's CP949 encoding.
+
+### Explicit read-only static check
+
+From the extracted Toolkit root, with PowerShell 7 and a known CP949 synthetic file:
+
+```powershell
+./stacks/delphi7/scripts/check-encoding.ps1 -Root (Resolve-Path -LiteralPath './sample').Path -Path '한글.pas' -Encoding CP949 -Json
+```
+
+The declared codec must pass strict decoding and exact byte roundtrip. A matching BOM policy and no other findings permit exit 0. `Auto` retains uncertainty, including ambiguous bytes. `UTF8` and `UTF8BOM` describe different BOM contracts; decoding success does not establish Delphi 7 compiler/IDE compatibility. The check never grants edit or conversion permission.

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "contractId": "IR-1",
   "packageId": "codex-development-toolkit",
-  "packageVersion": "1.0.2",
+  "packageVersion": "1.1.0",
   "stack": "delphi7",
   "files": [
     {
@@ -10,136 +10,136 @@
       "targetRoot": "skills",
       "target": "delphi7-build/SKILL.md",
       "componentId": "delphi7-build",
-      "byteLength": 2405,
-      "sha256": "93aa21965dffc37f46f324542175aea67ace6a8c3f919d8070f054200c97469e"
+      "byteLength": 2741,
+      "sha256": "b9d191f3ff851f183b291d09b3ccb7b5ac51f8f03d47a9a59caeaaba663dac69"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-build/references/build-evidence.md",
       "targetRoot": "skills",
       "target": "delphi7-build/references/build-evidence.md",
       "componentId": "delphi7-build",
-      "byteLength": 3307,
-      "sha256": "3c36832955372f6be7e2eeebb78a19e629d27807ec89cdba1de5cc72dc82bc97"
+      "byteLength": 4499,
+      "sha256": "bb8ea555d4dddfba48eb7a4ca4fe8b58ff426fb8ca019a4a557bfcae5483081f"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-build/references/build-inputs.md",
       "targetRoot": "skills",
       "target": "delphi7-build/references/build-inputs.md",
       "componentId": "delphi7-build",
-      "byteLength": 2684,
-      "sha256": "4c10e1840e5e3f380e0261947829bf6b19a9affc8151346cd5a9edae2d32e264"
+      "byteLength": 5274,
+      "sha256": "b0a9e033a6ead8de827643628efcdf4d25aafcafe807fdeb5c9f982eee4e1f47"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-database/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-database/SKILL.md",
       "componentId": "delphi7-database",
-      "byteLength": 5490,
-      "sha256": "675d558a91c45a5994111425516995eb6b6a73047ba61b640df7f4cca299f2a3"
+      "byteLength": 5840,
+      "sha256": "a8d58b47359ec091baaeea383492c6f0448e633a7f6b9087d240c01e736e9dd9"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-debugging/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-debugging/SKILL.md",
       "componentId": "delphi7-debugging",
-      "byteLength": 4148,
-      "sha256": "1296737e8d8353d492bd37a4325ff53ae9f64ba098cbdb710c1fe63eaf3a7bd7"
+      "byteLength": 4499,
+      "sha256": "08b7c89b44339635637c8fdf978dfd47237fa1f136b6bf7503c43393f6fa203d"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-encoding/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-encoding/SKILL.md",
       "componentId": "delphi7-encoding",
-      "byteLength": 2738,
-      "sha256": "3e2522d0b5878ed380598988746fccc6e0f949d3441e5c6d63de80340e277ddc"
+      "byteLength": 3085,
+      "sha256": "0ab60cb939af47686cbd3c37f3e7935bb0e582947e25a39313fa98ccaf23e038"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-encoding/references/byte-preservation.md",
       "targetRoot": "skills",
       "target": "delphi7-encoding/references/byte-preservation.md",
       "componentId": "delphi7-encoding",
-      "byteLength": 4429,
-      "sha256": "943cef7b3cb6a4aaee10b49ea60974d25afe3ac7114331e955e6a85e15761697"
+      "byteLength": 8371,
+      "sha256": "701e8c067c8f95de93a5d51dc508e13a0f6fbdac5da4f30743996a431e241fe8"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-encoding/references/form-links.md",
       "targetRoot": "skills",
       "target": "delphi7-encoding/references/form-links.md",
       "componentId": "delphi7-encoding",
-      "byteLength": 2427,
-      "sha256": "a1fa7337e9e7f150e7ba0ac8566258944dd0e4df308d8e4664199be5b63a34fd"
+      "byteLength": 4349,
+      "sha256": "6cb8591f9e4951884360b4ae251436ba4d1392de7d2a2758cc806da7012e8859"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-legacy/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-legacy/SKILL.md",
       "componentId": "delphi7-legacy",
-      "byteLength": 4797,
-      "sha256": "d0c71d3efb5978f1c4db25195ec2fc8c60d0696962068ed581f86070c7597edb"
+      "byteLength": 5133,
+      "sha256": "622b6057e0c53774b9509fbde9ae93ea63caf2fe2eb0eeacb93a6b290c36478d"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-memory/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-memory/SKILL.md",
       "componentId": "delphi7-memory",
-      "byteLength": 3857,
-      "sha256": "ea60b77dab5c011ae93400efc865d5915101493eba63c7c378f09ceae073ab6a"
+      "byteLength": 4204,
+      "sha256": "e46fc75aeeda771f8fb8668bc31b3d8713310ae86fc16e21a68d1828ab8443b5"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-review/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-review/SKILL.md",
       "componentId": "delphi7-review",
-      "byteLength": 4270,
-      "sha256": "d01df3a49b86c3511a50f173ce119f7b15a8854618f1bb3932221fcdd55d50f1"
+      "byteLength": 4619,
+      "sha256": "2981659bf925bd40ee581d99f8ebc1715f7f5ca9344d320c8d926a39103e7c37"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-testing/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-testing/SKILL.md",
       "componentId": "delphi7-testing",
-      "byteLength": 5263,
-      "sha256": "f8d2c587bacba3e5912f425ef4068a6f5700a414980e34b9fac48136a32046fb"
+      "byteLength": 5607,
+      "sha256": "92910d63345646892ce76e8b65ea75fbf7162936d81113feef535201476277fa"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-threading/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-threading/SKILL.md",
       "componentId": "delphi7-threading",
-      "byteLength": 4385,
-      "sha256": "9e5535f97462414bee58bea60993e4990bb65a3e3b823b11ee1949327b8082eb"
+      "byteLength": 4742,
+      "sha256": "be6b7a0a38bfa97ed95f0ee2cea2e274931855a4fdac2a091bfe83e9f843e493"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-vcl/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-vcl/SKILL.md",
       "componentId": "delphi7-vcl",
-      "byteLength": 4017,
-      "sha256": "97c6d0f276770c8c348abd7e42f61b12caebee78e0e3efe0c8e9a2fcf2a58d7b"
+      "byteLength": 4363,
+      "sha256": "cd01648984c28bb2831accdd420042cca1ccf7cac53cc31814a1b2b8fab1f30c"
     },
     {
       "source": "stacks/delphi7/skills/delphi7-win32/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7-win32/SKILL.md",
       "componentId": "delphi7-win32",
-      "byteLength": 5176,
-      "sha256": "5feb1ad96f4d1bd534ac10880f99578866cc6b830b2594c16d465e569ce542b9"
+      "byteLength": 5513,
+      "sha256": "367f5ec8b508c22aa117f1e77e5ba20f08fd0db578861be840d104c6347f1c8a"
     },
     {
       "source": "stacks/delphi7/skills/delphi7/SKILL.md",
       "targetRoot": "skills",
       "target": "delphi7/SKILL.md",
       "componentId": "delphi7",
-      "byteLength": 2894,
-      "sha256": "3779fc6c9b4678ccf6caa4e28a19eaf574fb5cdf73849019eacb29c15a2cfb7b"
+      "byteLength": 3215,
+      "sha256": "110f2d59a865cdb7e65802c377e64da025b889a27e613899d998b6b41ab0b417"
     },
     {
       "source": "stacks/delphi7/skills/delphi7/references/compatibility.md",
       "targetRoot": "skills",
       "target": "delphi7/references/compatibility.md",
       "componentId": "delphi7",
-      "byteLength": 3540,
-      "sha256": "b3fa3684ab140fd0af580d9bf71a69804229a02a3ce10aac16d79bb79c247ca7"
+      "byteLength": 24073,
+      "sha256": "8f5d272dde8a6d9c496641dbea91f0aa4d9785a8623d0c54e78208d7b0a1f408"
     }
   ]
 }

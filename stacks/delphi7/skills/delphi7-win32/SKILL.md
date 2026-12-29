@@ -29,3 +29,7 @@ Hold writes if permission, original-byte backup, encoding/BOM/CRLF preservation 
 - Check API-specific failure values and error-query rules. FindFirstFile requires INVALID_HANDLE_VALUE detection. If GetLastError is meaningful for a failure, preserve it before other calls, logging or cleanup. Do not classify every message return of zero as failure.
 - Protect directly owned handles immediately after successful acquisition using `try...finally` or the existing equivalent. Use CloseHandle for file handles and Windows.FindClose for FindFirstFile search handles. Do not close borrowed handles, double-close or release them while operations still use them. Preserve cleanup errors alongside the original error.
 - For each call, record declaration/mapping evidence, buffer/handle owner and last use, and expected normal/failure/shutdown results. Check Korean-character boundaries, failure values and late callbacks for data loss or double cleanup. Hold affected changes with an unclear contract. Separate static consistency from independently authorized compilation and API execution.
+
+## Examples on demand
+
+Load only the relevant section of the [value-only window message example](../delphi7/references/compatibility.md#win32). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

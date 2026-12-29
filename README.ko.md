@@ -1,6 +1,6 @@
-# Codex Development Toolkit 1.0.2
+# Codex Development Toolkit 1.1.0
 
-v1.0.2의 명시 CP949·호환성·DFM 검사는 [정적 검사 안내](docs/user/static-analysis.ko.md)를, 컴파일 없이 실행하는 공개 합성 시험은 [시험 안내](tests/README.md)를 참고한다.
+v1.1.0의 [프로젝트 분석](docs/user/project-analysis.ko.md)·[필요할 때 여는 예제](docs/example-index.md), 기존 [정적 검사](docs/user/static-analysis.ko.md)와 [공개 합성 시험](tests/README.md)을 제공합니다.
 
 [English](README.md) · [릴리스 노트](RELEASE-NOTES.md)
 
@@ -10,8 +10,8 @@ Codex에서 Delphi 7 작업을 돕는 Toolkit입니다. 작업별 Skill, 원시 
 
 ## 주요 기능
 
-- 전문 Skill 12종과 필수 로컬 참조 5개.
-- 프로젝트·설정 읽기 조사와 제한된 빌드 검토 manifest.
+- Skill 12종·참조 5개·설치 17파일 구조를 유지하며 원작성 Pascal 예제 블록 28개를 필요할 때 로드.
+- 프로젝트·의존성 읽기 분석, 외부 파일 명시 등록, 확장된 CFG/DOF 진단. 엄격한 빌드 준비 계약은 별도 유지.
 - 인코딩·호환성·PAS–DFM 정적 검사.
 - 프로젝트 지침의 명시 plan/apply, MCP 등록 제안.
 - 소유 scope의 설치·상태·백업·갱신·내용 복원·제거 및 제한된 intent 중단.
@@ -49,11 +49,11 @@ JSON과 실제 종료값을 함께 읽으세요. 0은 선택한 정적 검사에
 
 ## Skill 사용
 
-Delphi 7 작업을 자연어로 요청하고 필요한 경우 Skill 이름을 명시합니다. 작업·위험에 맞게 선택하며 발견과 실제 로딩·적용을 구분합니다. [Skill 목록](docs/user/skills.md)을 확인하세요. 생산성·비용·품질 개선율은 보장하지 않습니다.
+Delphi 7 작업을 자연어로 요청하고 필요한 경우 Skill 이름을 명시합니다. 작업·위험에 맞게 선택하며 발견과 실제 로딩·적용을 구분합니다. [Skill 목록](docs/user/skills.md)과 [예제 색인](docs/example-index.md)을 확인하세요. 예제는 선언 대조·정적 검토 수준이며 실제 컴파일·실행은 하지 않았습니다. 생산성·비용·품질 개선율은 보장하지 않습니다.
 
 ## 프로젝트 연동
 
-먼저 [프로젝트 조사](docs/user/integration.ko.md)를 사용합니다. project-guide plan은 읽기 전용이고 명시 apply는 새 AGENTS.md 하나만 작성합니다. 기존 지침은 덮어쓰지 않습니다. MCP 등록 제안은 실행 승인을 만들거나 서버를 설치·재시작하지 않습니다.
+먼저 [프로젝트 분석](docs/user/project-analysis.ko.md)([English](docs/user/project-analysis.md))과 [프로젝트 연동](docs/user/integration.ko.md)을 확인하세요. 외부 등록은 호출자가 선언한 파일과 pin의 일치를 검사합니다. 출처 필드는 호출자 주장이며 제작사 출처 인증이나 실제 컴파일러 선택 증거가 아닙니다. CFG/DOF 진단 확대는 엄격한 빌드 준비의 거부 조건을 완화하지 않습니다. project-guide plan은 읽기 전용이고 명시 apply는 새 AGENTS.md 하나만 작성합니다. 기존 지침은 덮어쓰지 않습니다. MCP 등록 제안은 실행 승인을 만들거나 서버를 설치·재시작하지 않습니다.
 
 ## 빌드와 검증
 
@@ -65,7 +65,7 @@ Delphi 7 작업을 자연어로 요청하고 필요한 경우 Skill 이름을 �
 pwsh -NoProfile -File ./tools/release/build.ps1 -OutputDirectory '<new-existing-empty-directory>'
 ```
 
-고정된 입력으로 새 ZIP 하나만 만들며 Delphi 컴파일·Skill 설치·기존 압축 덮어쓰기를 하지 않습니다. 압축 재현은 호스트 검증이나 실행 승인이 아닙니다.
+고정된 입력으로 새 ZIP 하나만 만들며 Delphi 컴파일·Skill 설치·기존 압축 덮어쓰기를 하지 않습니다. 압축 재현은 호스트 검증이나 실행 승인이 아닙니다. [시험 안내](tests/README.md)에 공개 합성 시험과 포함된 CI workflow를 설명합니다. 로컬 검증 결과와 구분하여, 이번 릴리스의 GitHub-hosted workflow 실행은 미실시입니다.
 
 ## 갱신과 제거
 
@@ -73,7 +73,7 @@ pwsh -NoProfile -File ./tools/release/build.ps1 -OutputDirectory '<new-existing-
 
 ## 제한
 
-현재 PC의 수명주기 증거는 합성 호스트를 사용합니다. 과거 실제 사용자 한 환경의 최초 설치·발견은 관측했지만 최신 실제 사용자 전체 수명주기와 다른 PC는 미검증입니다. 전체 SACL·파일ID 복원이나 일반 강제 종료 rollback은 지원하지 않습니다. [알려진 제한](docs/user/known-issues.ko.md)을 확인하세요.
+v1.1.0의 교차 버전 수명주기 32검사는 synthetic Home에서 백업·갱신·복원·제거를 확인한 증거입니다. 이번 버전의 실제 사용자 설치·갱신은 수행하지 않았습니다. 과거 실제 사용자 한 환경의 최초 설치·발견은 관측했지만 최신 실제 사용자 전체 수명주기와 다른 PC는 미검증입니다. 전체 SACL·파일ID 복원이나 일반 강제 종료 rollback은 지원하지 않습니다. [알려진 제한](docs/user/known-issues.ko.md)을 확인하세요.
 
 ## 문제 해결
 

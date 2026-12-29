@@ -19,6 +19,9 @@ _STATUSES = (
     'localCandidate', 'unresolvedInInspectedFolders', 'ambiguousCandidates',
     'externalNotInspected', 'pathRejected', 'unsupportedFileType',
 )
+_CLASSIFICATIONS = ('projectUnit', 'projectFile', 'verifiedRTL', 'verifiedVCL',
+                   'declaredExternal', 'thirdParty', 'unresolved', 'ambiguous',
+                   'conflicting', 'notClassified')
 _HOST_NAMES = {
     'system': ('rtl', 'S01'), 'classes': ('rtl', 'S02'),
     'sysutils': ('rtl', 'S03'), 'forms': ('vcl', 'S04'),
@@ -97,6 +100,7 @@ def summarize_dependencies(dependencies, *, host_names=()):
     _limit(len(dependencies) <= _MAX_REFERENCES)
     groups = {}
     totals = dict.fromkeys(_STATUSES, 0)
+    classification_totals = dict.fromkeys(_CLASSIFICATIONS, 0)
     path_items = 0
     for row in dependencies:
         _require(type(row) is dict)
@@ -105,6 +109,16 @@ def summarize_dependencies(dependencies, *, host_names=()):
         _require(type(name) is str and _IDENTIFIER.fullmatch(name) is not None)
         _require(type(status) is str and status in _STATUSES)
         owner = _path(row.get('owner'))
+        classification = row.get('classification', 'notClassified')
+        _require(type(classification) is str and classification in _CLASSIFICATIONS)
+        external = row.get('externalCandidates', [])
+        _require(type(external) is list)
+        _limit(len(external) <= _MAX_CANDIDATES)
+        for candidate in external:
+            _require(type(candidate) is dict and type(candidate.get('library')) is str
+                     and _IDENTIFIER.fullmatch(candidate['library']) is not None)
+            _path(candidate.get('relative'))
+        path_items += len(external)
         explicit = row.get('explicit', False)
         _require(type(explicit) is bool)
         if 'selectionVerified' in row:
@@ -145,6 +159,8 @@ def summarize_dependencies(dependencies, *, host_names=()):
             _limit(len(groups) < _MAX_GROUPS)
             groups[key] = dict(kind=kind, name=name, normalizedName=name.casefold(),
                                occurrences=0, statusCounts=dict.fromkeys(_STATUSES, 0),
+                               classificationCounts=dict.fromkeys(_CLASSIFICATIONS, 0),
+                               externalCandidateHints={},
                                owners={}, candidates={}, dcuCandidates={},
                                explicitEntryCandidates={}, explicitEntryOccurrences=0,
                                groupingType=grouping_type,
@@ -166,6 +182,14 @@ def summarize_dependencies(dependencies, *, host_names=()):
                 group['conditions'][conditions_key] = conditions
         group['statusCounts'][status] += 1
         totals[status] += 1
+        group['classificationCounts'][classification] += 1
+        classification_totals[classification] += 1
+        for candidate in external:
+            hint_key = (candidate['library'].casefold(), _path_key(candidate['relative']))
+            group['externalCandidateHints'].setdefault(hint_key,
+                dict(library=candidate['library'], relative=candidate['relative'],
+                     compilerSelectionVerified=False, provenanceAuthenticated=False,
+                     verificationBasis='callerDeclaredProvenanceAndPinnedBytesOnly'))
         group['owners'].setdefault(_path_key(owner), owner)
         for target, values in (('candidates', candidates), ('dcuCandidates', dcu_candidates)):
             for value in values:
@@ -195,10 +219,19 @@ def summarize_dependencies(dependencies, *, host_names=()):
         group['ambiguousOccurrences'] = group['statusCounts']['ambiguousCandidates']
         group['mixedStatuses'] = sum(count > 0 for count in group['statusCounts'].values()) > 1
         group['selectionVerified'] = False
+        group['compilerSelectionVerified'] = False
+        group['provenanceAuthenticated'] = False
+        group['verificationBasis'] = 'callerDeclaredProvenanceAndPinnedBytesOnly'
+        group['classificationEvidenceVerifiedBySummary'] = False
+        group['externalCandidateHints'] = [group['externalCandidateHints'][k]
+                                           for k in sorted(group['externalCandidateHints'])]
         result_groups.append(group)
     return dict(
         schemaVersion=1, referenceCount=len(dependencies), groupCount=len(result_groups),
         groups=result_groups, statusCounts=totals,
+        classificationCounts=classification_totals, classificationEvidenceVerifiedBySummary=False,
+        compilerSelectionVerified=False, provenanceAuthenticated=False,
+        verificationBasis='callerDeclaredProvenanceAndPinnedBytesOnly',
         unresolvedOccurrences=totals['unresolvedInInspectedFolders'],
         ambiguousOccurrences=totals['ambiguousCandidates'],
         unresolvedUnitCount=sum(group['kind'] == 'unit' and group['unresolvedOccurrences'] > 0

@@ -25,3 +25,7 @@ For each finding, report severity, file/line or symbol, triggering conditions, e
 Use impact-based severity: irrecoverable data loss may be Critical; essential-function failure or a required public-contract break High; a bounded regression with a workaround Medium. Severity and certainty are separate; do not assign a high rating without conditions and impact evidence.
 
 Compare build evidence with the target configuration's actual DCC32 invocation, numeric exit, diagnostics, newly generated artifacts and dependency selection. Separate static review from form loading, execution and regression results. No findings does not turn unperformed checks into passes. Report unresolved Critical/High findings and missing mandatory verification as completion blockers.
+
+## Examples on demand
+
+Load only the relevant section of the [wrong-pattern replacements and review checks](../delphi7/references/compatibility.md#review). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

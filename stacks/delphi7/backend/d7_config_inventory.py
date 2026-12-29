@@ -12,16 +12,233 @@ _IDENTIFIER = re.compile(r'[A-Za-z_][A-Za-z0-9_]{0,63}')
 _KNOWN_SECTIONS = frozenset({
     'compiler', 'linker', 'directories', 'parameters', 'versioninfo',
     'versioninfokeys', 'excludedpackages', 'includedpackages', 'language',
-    'fileversion',
+    'fileversion', 'packages', 'debugging',
 })
 _SECTION_ALIASES = {'version info': 'VersionInfo',
                     'version info keys': 'VersionInfoKeys',
-                    'excluded packages': 'ExcludedPackages'}
+                    'excluded packages': 'ExcludedPackages',
+                    'included packages': 'IncludedPackages',
+                    'file version': 'FileVersion'}
 _PATH_KEYS = frozenset({
     'searchpath', 'outputdir', 'unitoutputdir', 'packagedlloutputdir',
     'packagedcpoutputdir', 'objpath', 'includepath', 'resourcepath',
 })
 _OUTPUT_KEYS = _PATH_KEYS - {'searchpath', 'objpath', 'includepath', 'resourcepath'}
+
+_DIAGNOSTIC_KEYS = frozenset(('ShowHints ShowWarnings SymbolDeprecated SymbolLibrary SymbolPlatform '
+    'UnitLibrary UnitPlatform UnitDeprecated HResultCompat HidingMember HiddenVirtual Garbage '
+    'BoundsError ZeroNilCompat StringConstTruncated ForLoopVarVarPar TypedConstVarPar '
+    'AsgToTypedConst CaseLabelRange ForVariable ConstructingAbstract ComparisonFalse '
+    'ComparisonTrue ComparingSignedUnsigned CombiningSignedUnsigned UnsupportedConstruct '
+    'FileOpen FileOpenUnitSrc BadGlobalSymbol DuplicateConstructorDestructor InvalidDirective '
+    'PackageNoLink PackageThreadVar ImplicitImport HPPEMITIgnored NoRetVal UseBeforeDef '
+    'ForLoopVarUndef UnitNameMismatch NoCFGFileFound MessageDirective ImplicitVariants '
+    'UnicodeToLocale LocaleToUnicode ImagebaseMultiple SuspiciousTypecast PrivatePropAccessor '
+    'UnsafeType UnsafeCode UnsafeCast').casefold().split())
+_LINKER_KEYS = frozenset(('MapFile OutputObjs ConsoleApp DebugInfo RemoteSymbols '
+    'MinStackSize MaxStackSize ImageBase GenerateDRC').casefold().split())
+_PARAMETER_KEYS = frozenset(('RunParams HostApplication WorkingDir WorkingDirectory '
+    'RemoteHost RemotePath RemoteMachine').casefold().split())
+_DEBUGGING_KEYS = _PARAMETER_KEYS | frozenset(('RemoteDebug DebugSourceDirs '
+    'UseDebugDCUs IntegratedDebugging Debugger').casefold().split())
+_VERSION_KEYS = frozenset(('IncludeVerInfo AutoIncBuild MajorVer MinorVer Release Build '
+    'Debug PreRelease Special Private DLL Locale CodePage').casefold().split())
+
+
+def _history_section(section):
+    return bool(re.fullmatch(r'HistoryLists\\[A-Za-z_][A-Za-z0-9_]{0,63}',
+                            section or '', re.I | re.ASCII))
+
+
+def _empty_allowed(section, key):
+    section, key = (section or '').casefold(), key.casefold()
+    return (section in ('parameters', 'debugging') and key in _PARAMETER_KEYS
+            or section == 'versioninfokeys'
+            or section == 'compiler' and key == 'namespaceprefix')
+
+
+def _setting_classification(section, key=''):
+    """Recorded families, never support for applying a DOF to DCC32."""
+    section, key = (section or '').casefold(), key.casefold()
+    categories = []
+    recognized = True
+    if section == 'compiler':
+        primary = 'compilerAffecting'
+        recognized = (key in _DIAGNOSTIC_KEYS or key in ('unitaliases', 'namespaceprefix')
+                      or len(key) == 1 and key in 'abcdefghijklmnopqrstuvwxyz' or not key)
+    elif section == 'linker':
+        primary, recognized = 'compilerAffecting', key in _LINKER_KEYS or not key
+    elif section == 'directories':
+        primary = 'compilerAffecting'
+        recognized = key in _PATH_KEYS | {'conditionals', 'packages', 'usepackages', 'debugsourcedirs'} or not key
+        if key == 'debugsourcedirs':
+            primary = 'runtimeDebug'
+        if key in _PATH_KEYS or key in ('packages', 'debugsourcedirs'):
+            categories.append('environmentDependent')
+    elif section in ('parameters', 'debugging'):
+        primary = 'runtimeDebug'
+        recognized = key in (_PARAMETER_KEYS if section == 'parameters' else _DEBUGGING_KEYS) or not key
+        if key and key != 'runparams':
+            categories.append('environmentDependent')
+    elif section in ('versioninfo', 'versioninfokeys'):
+        primary = 'ideMetadata'
+        # Resource bytes may depend on these records; no direct CLI mapping.
+        categories.append('compilerAffecting')
+        recognized = section == 'versioninfokeys' or key in _VERSION_KEYS or not key
+    elif section == 'fileversion':
+        primary, recognized = 'ideMetadata', key == 'version' or not key
+    elif section in ('packages', 'includedpackages', 'excludedpackages'):
+        primary = 'compilerAffecting'
+        categories.append('environmentDependent')
+        recognized = (not key or section != 'packages' or
+                      key in ('packages', 'usepackages', 'runtimepackages', 'buildwithruntimepackages'))
+    elif section == 'language' or _history_section(section):
+        primary = 'ideMetadata'
+        categories.append('environmentDependent')
+    else:
+        primary, recognized = 'unsupported', False
+    if not recognized:
+        categories.append('unsupported')
+    return primary, list(dict.fromkeys([primary] + categories)), recognized
+
+
+def _recorded_items(value, kind, limit=_LIMIT):
+    """Retain positions, including empties, without exposing/resolving values."""
+    value = value.strip(' \t')
+    if value.startswith('"') and value.endswith('"') and value.count('"') == 2:
+        value = value[1:-1]
+    rows, codes, seen, aliases = [], [], {}, {}
+    parts = value.split(';', limit)
+    for index, raw in enumerate(parts[:limit], 1):
+        item = raw.strip(' \t')
+        if len(item) >= 2 and item.startswith('"') and item.endswith('"') and item.count('"') == 2:
+            item = item[1:-1]
+        row = dict(position=index, empty=not bool(item))
+        if kind == 'path':
+            row['pathType'] = _path_type(item)
+            if item and (row['pathType'] == 'unknown' or any(char in item for char in '<>|?*')):
+                codes.append('ambiguousPathRecord')
+        if not item:
+            row['separatorTerminator'] = kind == 'alias' and index == len(parts) and index > 1
+            if not row['separatorTerminator']:
+                codes.append('emptyListItem')
+        elif '"' in item or any(ord(char) < 32 for char in item):
+            codes.append('ambiguousListItem')
+        else:
+            normalized = item.casefold()
+            if normalized in seen:
+                row['duplicateOf'] = seen[normalized]
+                codes.append('duplicateRecordedItem')
+            else:
+                seen[normalized] = index
+            if kind == 'alias':
+                name, equal, target = item.partition('=')
+                if not equal or not _IDENTIFIER.fullmatch(name) or not _IDENTIFIER.fullmatch(target):
+                    codes.append('invalidAliasRecord')
+                elif name.casefold() in aliases:
+                    previous, target_before = aliases[name.casefold()]
+                    row['sameAliasAs'] = previous
+                    codes.append('duplicateAliasRecord' if target.casefold() == target_before else 'conflictingAliasRecord')
+                else:
+                    aliases[name.casefold()] = (index, target.casefold())
+            elif kind == 'define' and not _IDENTIFIER.fullmatch(item):
+                codes.append('invalidDefineRecord')
+        rows.append(row)
+    return rows, list(dict.fromkeys(codes)), len(parts) > limit
+
+
+def _annotate_inventory(text, report):
+    lines = re.split(r'\r\n?|\n', text)
+    section, settings = None, {}
+    remaining_items = _LIMIT
+
+    def issue(code, number):
+        if any(row['code'] == code and row['line'] == number for row in report['issues']):
+            return
+        if len(report['issues']) < _LIMIT:
+            report['issues'].append(dict(line=number, code=code))
+        else:
+            report['truncated'] = True
+
+    for entry in report['entries']:
+        raw = lines[entry['line'] - 1].strip(' \t')
+        kind = entry['kind']
+        if kind in ('blank', 'comment'):
+            entry.update(classification='ideMetadata', categories=['ideMetadata'])
+            continue
+        value, list_kind, output = '', None, False
+        if report['format'] == 'DOF':
+            if kind == 'section':
+                section = _SECTION_ALIASES.get(raw[1:-1].strip().casefold(), raw[1:-1].strip())
+                primary, categories, recognized = _setting_classification(section)
+                key = None
+            elif kind == 'setting':
+                name, _, value = raw.partition('=')
+                name = name.strip()
+                owner = (section or '').casefold()
+                primary, categories, recognized = _setting_classification(section, name)
+                key = (owner, name.casefold())
+                if owner == 'directories' and name.casefold() in _PATH_KEYS | {'debugsourcedirs'}:
+                    list_kind, output = 'path', name.casefold() in _OUTPUT_KEYS
+                elif owner == 'directories' and name.casefold() == 'conditionals':
+                    list_kind = 'define'
+                elif owner == 'compiler' and name.casefold() == 'unitaliases':
+                    list_kind = 'alias'
+                if not recognized:
+                    issue('unknownSetting', entry['line'])
+                entry['emptyAllowed'] = _empty_allowed(section, name)
+                if owner in ('versioninfo', 'versioninfokeys'):
+                    entry['resourceGenerationVerified'] = False
+            else:
+                if raw.startswith('['):
+                    section = None
+                primary, categories, recognized, key = 'unsupported', ['unsupported', 'risky'], False, None
+            if _history_section(section):
+                entry['sectionFamily'] = 'historyList'
+        else:
+            primary = 'unsupported' if kind == 'unknown' else 'compilerAffecting'
+            categories, recognized = [primary], kind != 'unknown'
+            option = entry.get('option', 'unknown')
+            key = ('CFG', option) if option != 'unknown' else None
+            if kind in ('searchPath', 'output', 'alias', 'define'):
+                value = raw[len(option) + 1:]
+                list_kind = {'searchPath': 'path', 'output': 'path', 'alias': 'alias', 'define': 'define'}[kind]
+                output = kind == 'output'
+            elif kind == 'responseFile':
+                categories.extend(('environmentDependent', 'unsupported', 'risky'))
+        if list_kind:
+            items, codes, truncated = _recorded_items(value, list_kind, remaining_items)
+            remaining_items -= len(items)
+            entry.update(recordedItems=items, itemOrderPreserved=True, listKind=list_kind,
+                         itemsTruncated=truncated)
+            report['truncated'] |= truncated
+            for code in codes:
+                issue(code, entry['line'])
+            if output and len(items) > 1:
+                issue('multipleOutputValues', entry['line'])
+            if list_kind == 'path':
+                entry['pathType'] = _path_type(value)
+                if entry['pathType'] != 'relative':
+                    categories.append('environmentDependent')
+                if output and entry['pathType'] != 'relative':
+                    categories.append('risky')
+            if any(code in codes for code in ('ambiguousListItem', 'ambiguousPathRecord', 'conflictingAliasRecord', 'invalidAliasRecord', 'invalidDefineRecord')):
+                categories.append('risky')
+        if key:
+            recorded = value.strip(' \t') if report['format'] == 'DOF' or list_kind else raw
+            if key in settings:
+                previous_line, previous_value = settings[key]
+                entry['previousSettingLine'] = previous_line
+                issue('duplicateRecordedSetting', entry['line'])
+                if previous_value != recorded:
+                    issue('conflictingRecordedSetting', entry['line'])
+                    categories.append('risky')
+            else:
+                settings[key] = (entry['line'], recorded)
+        entry.update(classification=primary, categories=list(dict.fromkeys(categories)),
+                     recognizedForInspection=recognized, appliedToExecution=False)
+    report.update(analysisCanContinue=True, classificationsAreDiagnostic=True,
+                  itemComparison='caseInsensitiveRecordedTokensOnly', inputModified=False)
 
 
 def _name(value):
@@ -181,12 +398,12 @@ def inventory_config(text, ide=False):
             normalized = section.casefold()
             report['entries'].append(dict(line=number, kind='section',
                                           section=_name(section)))
-            if not _IDENTIFIER.fullmatch(section):
+            if not _IDENTIFIER.fullmatch(section) and not _history_section(section):
                 issue('invalidIdentifier', number)
             if normalized in sections:
                 issue('duplicateSection', number)
             sections.add(normalized)
-            if normalized not in _KNOWN_SECTIONS:
+            if normalized not in _KNOWN_SECTIONS and not _history_section(section):
                 issue('unknownSection', number)
             continue
         name, eq, value = line.partition('=')
@@ -198,7 +415,10 @@ def inventory_config(text, ide=False):
         entry = dict(line=number, kind='setting', section=_name(section or ''),
                      key=_name(name), pathType='unknown')
         report['entries'].append(entry)
-        if not _IDENTIFIER.fullmatch(name):
+        special_key = (_history_section(section) and name.isdecimal() or
+                       (section or '').casefold() in ('includedpackages', 'excludedpackages')
+                       and bool(re.fullmatch(r'[^\r\n]+\.(?:bpl|dcp)', name, re.I | re.ASCII)))
+        if not _IDENTIFIER.fullmatch(name) and not special_key:
             issue('invalidIdentifier', number)
         if section is None:
             issue('missingSection', number)
@@ -206,13 +426,14 @@ def inventory_config(text, ide=False):
         if pair in keys:
             issue('duplicateKey', number)
         keys.add(pair)
-        if not value.strip():
+        if not value.strip() and not _empty_allowed(section, name):
             issue('emptyValue', number)
         if section is not None and section.casefold() == 'directories':
             if name.casefold() in _PATH_KEYS:
                 entry['pathType'] = _path_type(value)
                 if name.casefold() in _OUTPUT_KEYS and entry['pathType'] != 'relative':
                     issue('outputPathNeedsReview', number)
+    _annotate_inventory(text, report)
     return report
 
 
@@ -403,7 +624,7 @@ def compare_configurations(cfg_text, dof_text):
     keys = {'searchpath': 'U', 'includepath': 'I', 'resourcepath': 'R',
             'objpath': 'O', 'conditionals': 'D', 'outputdir': 'E',
             'unitoutputdir': 'N', 'packagedlloutputdir': 'LE',
-            'packagedcpoutputdir': 'LN'}
+            'packagedcpoutputdir': 'LN', 'unitaliases': 'A'}
     sources, truncated = [], False
     directory_issue = None
     directive_sources, directive_issue = [], None
@@ -429,8 +650,11 @@ def compare_configurations(cfg_text, dof_text):
             if not ide and entry.get('option') in keys.values():
                 key = entry['option']
                 value = raw[len(key) + 1:]
-            elif (ide and entry.get('section', '').casefold() == 'directories'
-                  and entry.get('key', '').casefold() in keys):
+            elif (ide and entry.get('key', '').casefold() in keys
+                  and ((entry.get('section', '').casefold() == 'directories'
+                        and entry.get('key', '').casefold() != 'unitaliases')
+                       or (entry.get('section', '').casefold() == 'compiler'
+                           and entry.get('key', '').casefold() == 'unitaliases'))):
                 key = keys[entry['key'].casefold()]
                 value = raw.partition('=')[2]
             else:
@@ -447,14 +671,27 @@ def compare_configurations(cfg_text, dof_text):
             status = 'notComparedTruncated'
         elif directory_issue:
             status = directory_issue
+        elif key == 'A' and directive_issue:
+            status = directive_issue
         elif len(left) > 1 or len(right) > 1:
             status = 'notComparedDuplicate'
         elif not left or not right:
             status = 'oneSourceOnly'
         else:
             status = 'sameRecordedText' if left[0][1] == right[0][1] else 'differentRecordedText'
-        rows.append(dict(option=key, cfgLines=[p[0] for p in left],
-                         dofLines=[p[0] for p in right], status=status))
+        row = dict(option=key, cfgLines=[p[0] for p in left],
+                   dofLines=[p[0] for p in right], status=status,
+                   recordedItemOrder='notCompared')
+        if status in ('sameRecordedText', 'differentRecordedText'):
+            # Preserve duplicates and empty items. This is literal order only;
+            # no path normalization, alias substitution or compiler precedence.
+            a, b = ([part.strip(' \t') for part in side[0][1].split(';')]
+                    for side in (left, right))
+            row.update(cfgItemCount=len(a), dofItemCount=len(b),
+                       recordedItemOrder=('sameRecordedOrder' if a == b else
+                                          'sameItemsDifferentOrder' if sorted(a) == sorted(b)
+                                          else 'differentRecordedItems'))
+        rows.append(row)
     directive_rows = []
     for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
         left, right = (source.get(letter, []) for source in directive_sources)
@@ -494,4 +731,7 @@ def compare_configurations(cfg_text, dof_text):
                 configurationEquivalent=False, executionEnabled=False,
                 precedenceChosen=False, comparison='recordedTextOnly',
                 compilerDirectiveComparisons=directive_rows, compilerOptionComparisons=option_rows,
-                imageBaseComparison=image_row)
+                imageBaseComparison=image_row, analysisCanContinue=True,
+                recordedItemComparison='caseSensitiveTextOnly',
+                hasRecordedDifferences=any(row['status'] in ('differentRecordedText', 'differentNormalizedValue')
+                                           for row in rows + directive_rows + option_rows + [image_row]))

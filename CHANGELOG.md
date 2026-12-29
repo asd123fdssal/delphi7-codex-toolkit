@@ -2,6 +2,14 @@
 
 [Project](README.md) · [한국어](README.ko.md) · [Release notes](RELEASE-NOTES.md)
 
+## 1.1.0
+
+- Project analysis adds explicit external-file inventories, pin/provenance distinctions, dependency candidate/conflict reporting and expanded CFG/DOF diagnostics. Strict build preparation remains unchanged.
+- Twelve Skills and five references keep the seventeen-file installation mapping while adding 28 original Pascal example blocks loaded by section. Examples have declaration/static review only, with no compilation or execution.
+- Relative cross-Skill reference links and actual heading fragments are checked against the same fixed mapping; fenced code does not supply a heading.
+- Public project, closure and inventory tests plus a CI workflow accompany the existing static tests. Local evidence does not claim GitHub-hosted workflow execution.
+- Thirty-two cross-version lifecycle checks use synthetic Home data. No actual-user installation/update, compiler invocation or security rebaseline was performed.
+
 ## 1.0.2
 
 - Context-aware static syntax rules and confidence-labelled API hints reduce ordinary member-name false positives while finding more post-Delphi-7 constructs.

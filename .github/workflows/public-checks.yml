@@ -1,0 +1,33 @@
+name: Public synthetic checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: PowerShell static inspection
+        shell: pwsh
+        run: ./tests/run.ps1
+      - name: Python synthetic inspection
+        shell: pwsh
+        run: python -B -m unittest discover -s tests/project -p 'test_*.py'
+      - name: Public source inventory
+        shell: pwsh
+        run: python -I -B tools/release/verify-source.py
+      - name: Inventory rejection tests
+        shell: pwsh
+        run: python -I -B -m unittest discover -s tests/release -p 'test_*.py'
+      - name: Fixed Skill closure
+        shell: pwsh
+        run: ./tests/lifecycle/test-skill-closure.ps1

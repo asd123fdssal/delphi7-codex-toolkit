@@ -22,3 +22,7 @@ Use available general planning/debugging/review guidance, `delphi7` for compatib
 - Before the first write in a linked PAS/DFM change, establish format, writability, original hashes, backups, expected bytes and recovery readiness for the entire set. If a partial save or concurrent change occurs, mark the inconsistent state and stop additional writes, form loading and builds.
 
 Change only the authorized region. Compare expected versus actual full bytes after saving, unchanged-file hashes and related links. If differences exceed the expected scope, stop subsequent saves/builds and preserve the backup and current state. Record per-file evidence, hashes, change boundaries and unknowns. Byte preservation, Delphi 7 compilation and form loading are separate verifications.
+
+## Examples on demand
+
+Load only the relevant section of the [byte-safe read and CP949 boundary examples](references/byte-preservation.md#byte-examples). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

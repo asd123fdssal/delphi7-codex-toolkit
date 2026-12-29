@@ -103,7 +103,9 @@ def configuration_support(text, ide=False):
                   wholeFileStatus='notCheckedTruncated', valuesOmitted=True,
                   lineChecksAreIndependent=True, executionEnabled=False,
                   approvalGranted=False, configurationEquivalent=False,
-                  precedenceChosen=False, inputModified=False)
+                  precedenceChosen=False, inputModified=False,
+                  analysisCanContinue=True,
+                  analysisStatus='partial' if inventory['truncated'] else 'inventoryComplete')
     if not inventory['truncated']:
         try:
             _parse_config(text, ide)
@@ -134,6 +136,7 @@ def configuration_support(text, ide=False):
         'paths': 'Review explicit relative search/output paths and preserve empty or external settings for review.',
         'packages': 'Review package use and dependency selection; presence is not resolution.',
         'ideMetadata': 'Keep IDE-only metadata separate from compiler arguments.',
+        'runtimeDebug': 'Preserve launch/debug settings for inspection; never execute or apply them.',
         'unknown': 'Review the original numbered line; unsupported content is not skipped by build preparation.',
     }
     for entry in inventory['entries']:
@@ -164,7 +167,10 @@ def configuration_support(text, ide=False):
                       'compilerSettings' if owner == 'compiler' else
                       'linkerAndOutputs' if owner == 'linker' else
                       'packages' if owner == 'directories' and name in ('packages', 'usepackages') else
-                      'paths' if owner == 'directories' else 'ideMetadata')
+                      'paths' if owner == 'directories' else
+                      'runtimeDebug' if entry.get('classification') == 'runtimeDebug' else
+                      'packages' if owner in ('packages', 'includedpackages', 'excludedpackages') else
+                      'unknown' if 'unsupported' in entry.get('categories', []) else 'ideMetadata')
         status, reason = 'lineGrammarRecognized', None
         if ide and not raw.startswith('[') and not section_supported:
             status, reason = 'contextRequired', 'unsupportedOrMissingSection'
@@ -176,7 +182,10 @@ def configuration_support(text, ide=False):
                 reason = str(exc)
                 status = 'contextRequired' if reason == 'incompleteStackSetting' else 'reviewRequired'
         group = groups.setdefault(family, dict(group=family, lines=[], action=actions[family]))
-        row = dict(line=number, status=status)
+        row = dict(line=number, status=status,
+                   classification=entry.get('classification', 'unsupported'),
+                   categories=entry.get('categories', ['unsupported']),
+                   inspectionRecognized=entry.get('recognizedForInspection', False))
         if reason:
             row['code'] = reason
         group['lines'].append(row)

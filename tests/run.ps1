@@ -11,7 +11,7 @@ if (Test-Path -LiteralPath $EvidenceDirectory) { throw 'NewEvidenceDirectoryRequ
 [void][IO.Directory]::CreateDirectory($EvidenceDirectory)
 $hashes = @{}
 foreach ($relative in @('stacks/delphi7/scripts','tests')) {
-    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $toolkit $relative) -Recurse -File) {
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $toolkit $relative) -Recurse -File -Force) {
         $hashes[$file.FullName] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
     }
 }
@@ -28,6 +28,8 @@ foreach ($name in @('compatibility','dfm','encoding')) {
     $results += [ordered]@{suite=$name;exitCode=$code;report=$parsed;stdout=[IO.Path]::GetFileName($output);stderr=[IO.Path]::GetFileName($errors)}
 }
 $changed = @($hashes.Keys | Where-Object { !(Test-Path -LiteralPath $_) -or (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash -cne $hashes[$_] })
+$afterFiles = @(foreach ($relative in @('stacks/delphi7/scripts','tests')) { Get-ChildItem -LiteralPath (Join-Path $toolkit $relative) -Recurse -File -Force | ForEach-Object FullName })
+$changed += @($afterFiles | Where-Object { !$hashes.ContainsKey($_) })
 $failed = @($results | Where-Object { $_.exitCode -ne 0 -or $null -eq $_.report -or $_.report.failed -ne 0 }).Count
 $result = [ordered]@{schemaVersion=1;suites=$results;failedSuites=$failed;sourceFilesChecked=$hashes.Count;sourceUnchanged=($changed.Count -eq 0);compilationPerformed=$false;evidenceDirectory=$EvidenceDirectory}
 $json = $result | ConvertTo-Json -Depth 20

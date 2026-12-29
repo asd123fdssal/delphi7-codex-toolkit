@@ -27,3 +27,7 @@ Trace when a component is ready and whose destruction removes it. Use `delphi7-e
 Check target declarations, conditional branches and project overrides. Hold affected changes if links or cleanup ownership are unclear. Within authorized scope preserve public contracts, PAS–DFM links, encoding/BOM/CRLF and CFG/DOF/RES. Do not text-edit or automatically convert binary DFM/RES. Establish formats, backups and byte preservation for all linked files before writing.
 
 For initial construction, partial failure, rejected closure, reopening and earlier host destruction, compare expected event order and last valid references. Record evidence files/symbols and unknown paths. Static consistency is not proof of form loading, execution or an actual DCC32 build.
+
+## Examples on demand
+
+Load only the relevant section of the [forms, controls, timers and drawing examples](../delphi7/references/compatibility.md#vcl). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

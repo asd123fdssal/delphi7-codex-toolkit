@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "license": "MIT",
-  "scope": "Exact reviewed original file bytes in this distribution only",
+  "scope": "Exact reviewed original source bytes; developer-only CI is excluded from the distribution ZIP.",
   "publicationApproved": false,
   "files": [
     {
@@ -12,6 +12,13 @@
       "basis": "Original Toolkit byte-preservation Git policy, reviewed for the public source repository under the owner-authorized MIT grant."
     },
     {
+      "path": ".github/workflows/public-checks.yml",
+      "sha256": "bdd1c563b64ee0bc0d9b3e52119ce46c85f206c92713b10ebd80e75ec355e49e",
+      "byteLength": 1045,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
+    },
+    {
       "path": ".gitignore",
       "sha256": "498aa63a5391084628d6b8ac52ea7250901ee7efe86317aace29f5a7493f4c78",
       "byteLength": 49,
@@ -20,10 +27,10 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "02cc849581bc364ce785386f0ab58b123e59d9a73d84d194ffcb1804c65c49bc",
-      "byteLength": 2277,
+      "sha256": "464bbb5f80001f1e1a4d6d3ae42e88be6dafae6836daf74e8dc9497055579b7f",
+      "byteLength": 3202,
       "license": "MIT",
-      "basis": "Owner-authorized original Toolkit v1.0.2 static analysis and public regression maintenance; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "LICENSE",
@@ -41,24 +48,24 @@
     },
     {
       "path": "README.ko.md",
-      "sha256": "a9fce0c0f21ba1064b8203eaa6e48895f4cd33762f34f7648c617a0ffbd709a6",
-      "byteLength": 6326,
+      "sha256": "dee7d31011278222a5fec28a32ac5822eb2463756c3735fba5f449cec07e9e64",
+      "byteLength": 7403,
       "license": "MIT",
-      "basis": "Owner-authorized original Toolkit v1.0.2 static analysis and public regression maintenance; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "README.md",
-      "sha256": "6ed3be91333b9bd50df9aed5948235946807c47327f5e44edec22bab83335b22",
-      "byteLength": 5803,
+      "sha256": "29d9d8bd636bf8fe346e11f6f543fb71e01cb14ea661724ba9d4cd34a238e041",
+      "byteLength": 6769,
       "license": "MIT",
-      "basis": "Owner-authorized original Toolkit v1.0.2 static analysis and public regression maintenance; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "RELEASE-NOTES.md",
-      "sha256": "afb9bf9da66e689dc6cd4fa002edb39490f9e7c5390e2514db78e36a703e342f",
-      "byteLength": 2629,
+      "sha256": "bbb08e3173a129d3ed3876beab413b57b8a4bfb9b602e08c4d49273e7c6849c3",
+      "byteLength": 4122,
       "license": "MIT",
-      "basis": "Owner-authorized original Toolkit v1.0.2 static analysis and public regression maintenance; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "Toolkit.ps1",
@@ -69,10 +76,10 @@
     },
     {
       "path": "VERSION",
-      "sha256": "9fd28642d3aca191e5c7fc2383cfd6fabb2aac8743f029dabb8989ac584e31bc",
+      "sha256": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8",
       "byteLength": 6,
       "license": "MIT",
-      "basis": "Owner-authorized original Toolkit v1.0.2 static analysis and public regression maintenance; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "common/project-activation/ProjectActivation.psm1",
@@ -115,6 +122,13 @@
       "byteLength": 1682,
       "license": "MIT",
       "basis": "Existing owner-attested original Toolkit work; unchanged reviewed bytes."
+    },
+    {
+      "path": "docs/example-index.md",
+      "sha256": "5966f166c13ce322da326c5a0672785cd5376f16e95732b3b92735f5c7ff74fb",
+      "byteLength": 3081,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
     },
     {
       "path": "docs/user/README.ko.md",
@@ -187,6 +201,20 @@
       "basis": "Owner-attested original Toolkit work with reviewed v1.0.1 maintenance changes; MIT grant retained."
     },
     {
+      "path": "docs/user/project-analysis.ko.md",
+      "sha256": "3061c0dc0e91bd00af4ad400d42791cf83e524dada0da3daa7b910157547785d",
+      "byteLength": 2013,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
+    },
+    {
+      "path": "docs/user/project-analysis.md",
+      "sha256": "b16e0511bcc8c60d346cd89ae2bdcc7cb2cb2b365733609c21f04f604cd2586d",
+      "byteLength": 3319,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
+    },
+    {
       "path": "docs/user/quick-start.ko.md",
       "sha256": "8157f15ba6be4d968ccc87f71c87c818d0f5d00f2c55f74701f15b40631650b1",
       "byteLength": 2550,
@@ -223,10 +251,10 @@
     },
     {
       "path": "docs/user/tools.md",
-      "sha256": "2458dfc7a50515bc77aaf2e56b4077426a42566aef0af4ca0cd55033e3a62898",
-      "byteLength": 5208,
+      "sha256": "d1beaec062afae58978306818be74cc838b7f911cbae70de7cab64a36744d5c3",
+      "byteLength": 7402,
       "license": "MIT",
-      "basis": "Owner-authorized original Toolkit v1.0.2 static analysis and public regression maintenance; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "docs/user/troubleshooting.ko.md",
@@ -265,10 +293,10 @@
     },
     {
       "path": "installers/codex-skills/CurrentUserSkillSet.psm1",
-      "sha256": "b4f85453956b2fbded8b12686bcdee2a3ee2ae49c4c07c6032f229a9ddfed090",
+      "sha256": "7be2968e223a5dee8ea14eaf04cf4d6b439e28d9f367f611f25f607050248105",
       "byteLength": 5135,
       "license": "MIT",
-      "basis": "Owner-attested original Toolkit work with reviewed v1.0.1 maintenance changes; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "installers/codex-skills/ExplicitSkillSet.ps1",
@@ -314,17 +342,17 @@
     },
     {
       "path": "installers/codex-skills/SharedHomeLayout.psm1",
-      "sha256": "388099b4fe6c4e200dac2f6bb3baea6e9ef8648e902ff310fa7bd11550f6f113",
+      "sha256": "3b2b5966de78503465b63a511fd70a358abc9c42b52603963a339f9d878b7473",
       "byteLength": 8239,
       "license": "MIT",
-      "basis": "Owner-attested original Toolkit work with reviewed v1.0.1 maintenance changes; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "installers/codex-skills/SyntheticSkillSet.psm1",
-      "sha256": "66c3b8b1f0a20f9457c089c9ed397a0ac454e25c7a964e8a830d7b47f14f4c21",
-      "byteLength": 42534,
+      "sha256": "8816c35cb753296bd54af7ae954c76200f5205cf34842ea563cadaf837d324c3",
+      "byteLength": 44114,
       "license": "MIT",
-      "basis": "Owner-attested original Toolkit work with reviewed v1.0.1 maintenance changes; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "installers/codex-skills/UserScope.ps1",
@@ -335,10 +363,10 @@
     },
     {
       "path": "installers/codex-skills/current-user-runtime.json",
-      "sha256": "fbc2f829f46d8496725d61ae785dc8e06b1901083d041e299366b5121bf2b2a6",
+      "sha256": "09311d9f9e580c704770df24b91a9fc7915fae6da9e2b790f2fa33a8910c6a3d",
       "byteLength": 2513,
       "license": "MIT",
-      "basis": "Owner-attested original Toolkit work with reviewed v1.0.1 maintenance changes; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
     },
     {
       "path": "installers/codex-skills/current-user-skills.ps1",
@@ -377,17 +405,24 @@
     },
     {
       "path": "stacks/delphi7/backend/d7_config_inventory.py",
-      "sha256": "3bdbb90437fd1173f77c04e4dd9066d1801c6f1c2e215b47f55ef540dd8ac936",
-      "byteLength": 23415,
+      "sha256": "ccdce2f1cc21d97af44e6f21ac34a206d30aca80f33316da5886b93e381767d1",
+      "byteLength": 37156,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; unchanged reviewed bytes."
+      "basis": "Original inspection/configuration and regression maintenance; no compiler execution or third-party implementation added. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/backend/d7_dependency_summary.py",
-      "sha256": "c5ae100eb8c01492baba5b1eb5644779c39ae2fe3b77ac9fe004d2f211be29bc",
-      "byteLength": 11124,
+      "sha256": "35f3153f4117ec5688876ff6cf53cc93e090303519980ddf19de3e244666d8d8",
+      "byteLength": 13374,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; unchanged reviewed bytes."
+      "basis": "Original inspection/configuration and regression maintenance; no compiler execution or third-party implementation added. Owner-authorized MIT grant retained."
+    },
+    {
+      "path": "stacks/delphi7/backend/d7_external_inventory.py",
+      "sha256": "ac34d70685c4f6dbf1875b1aa383ebd021064aebd5f35b4fca460a6ff3c15edc",
+      "byteLength": 6813,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
     },
     {
       "path": "stacks/delphi7/backend/d7_file_candidate.py",
@@ -419,17 +454,17 @@
     },
     {
       "path": "stacks/delphi7/backend/d7_project_inputs.py",
-      "sha256": "abe221e820e31f557c1ee2198878a14c442d2174404fb43f7c04859747304295",
-      "byteLength": 37511,
+      "sha256": "b10a377d987796966b1d544ba593f7ca73be9166bcae8b20fa566c0a2a36f572",
+      "byteLength": 38267,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original inspection/configuration and regression maintenance; no compiler execution or third-party implementation added. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/backend/d7_project_inspection.py",
-      "sha256": "c60642fe615ce62b3ff426afc95a090eb1af0a358b5d16ee6616499e73f89e33",
-      "byteLength": 23127,
+      "sha256": "f1278bb82c6d038be58bd0b5a725ea93e386507c76900185c46a3dd51f9f23b7",
+      "byteLength": 28912,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; unchanged reviewed bytes."
+      "basis": "Original inspection/configuration and regression maintenance; no compiler execution or third-party implementation added. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/backend/d7_transport.py",
@@ -489,10 +524,10 @@
     },
     {
       "path": "stacks/delphi7/scripts/prepare-build-review.py",
-      "sha256": "ad8fe4b47b1a2f13a77fcd74073bcf297c7a70b14584eef22c3e05363d252b56",
-      "byteLength": 3831,
+      "sha256": "4f6df4e1cba2e13fb2cae1b70cb910f90d8d0d2ad14750a040edf4a27cc7412f",
+      "byteLength": 4026,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; unchanged reviewed bytes."
+      "basis": "Original inspection/configuration and regression maintenance; no compiler execution or third-party implementation added. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/scripts/prepare-mcp-registration.py",
@@ -517,136 +552,164 @@
     },
     {
       "path": "stacks/delphi7/skills/delphi7-build/SKILL.md",
-      "sha256": "93aa21965dffc37f46f324542175aea67ace6a8c3f919d8070f054200c97469e",
-      "byteLength": 2405,
+      "sha256": "b9d191f3ff851f183b291d09b3ccb7b5ac51f8f03d47a9a59caeaaba663dac69",
+      "byteLength": 2741,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-build/references/build-evidence.md",
-      "sha256": "3c36832955372f6be7e2eeebb78a19e629d27807ec89cdba1de5cc72dc82bc97",
-      "byteLength": 3307,
+      "sha256": "bb8ea555d4dddfba48eb7a4ca4fe8b58ff426fb8ca019a4a557bfcae5483081f",
+      "byteLength": 4499,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-build/references/build-inputs.md",
-      "sha256": "4c10e1840e5e3f380e0261947829bf6b19a9affc8151346cd5a9edae2d32e264",
-      "byteLength": 2684,
+      "sha256": "b0a9e033a6ead8de827643628efcdf4d25aafcafe807fdeb5c9f982eee4e1f47",
+      "byteLength": 5274,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-database/SKILL.md",
-      "sha256": "675d558a91c45a5994111425516995eb6b6a73047ba61b640df7f4cca299f2a3",
-      "byteLength": 5490,
+      "sha256": "a8d58b47359ec091baaeea383492c6f0448e633a7f6b9087d240c01e736e9dd9",
+      "byteLength": 5840,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-debugging/SKILL.md",
-      "sha256": "1296737e8d8353d492bd37a4325ff53ae9f64ba098cbdb710c1fe63eaf3a7bd7",
-      "byteLength": 4148,
+      "sha256": "08b7c89b44339635637c8fdf978dfd47237fa1f136b6bf7503c43393f6fa203d",
+      "byteLength": 4499,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-encoding/SKILL.md",
-      "sha256": "3e2522d0b5878ed380598988746fccc6e0f949d3441e5c6d63de80340e277ddc",
-      "byteLength": 2738,
+      "sha256": "0ab60cb939af47686cbd3c37f3e7935bb0e582947e25a39313fa98ccaf23e038",
+      "byteLength": 3085,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-encoding/references/byte-preservation.md",
-      "sha256": "943cef7b3cb6a4aaee10b49ea60974d25afe3ac7114331e955e6a85e15761697",
-      "byteLength": 4429,
+      "sha256": "701e8c067c8f95de93a5d51dc508e13a0f6fbdac5da4f30743996a431e241fe8",
+      "byteLength": 8371,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-encoding/references/form-links.md",
-      "sha256": "a1fa7337e9e7f150e7ba0ac8566258944dd0e4df308d8e4664199be5b63a34fd",
-      "byteLength": 2427,
+      "sha256": "6cb8591f9e4951884360b4ae251436ba4d1392de7d2a2758cc806da7012e8859",
+      "byteLength": 4349,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-legacy/SKILL.md",
-      "sha256": "d0c71d3efb5978f1c4db25195ec2fc8c60d0696962068ed581f86070c7597edb",
-      "byteLength": 4797,
+      "sha256": "622b6057e0c53774b9509fbde9ae93ea63caf2fe2eb0eeacb93a6b290c36478d",
+      "byteLength": 5133,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-memory/SKILL.md",
-      "sha256": "ea60b77dab5c011ae93400efc865d5915101493eba63c7c378f09ceae073ab6a",
-      "byteLength": 3857,
+      "sha256": "e46fc75aeeda771f8fb8668bc31b3d8713310ae86fc16e21a68d1828ab8443b5",
+      "byteLength": 4204,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-review/SKILL.md",
-      "sha256": "d01df3a49b86c3511a50f173ce119f7b15a8854618f1bb3932221fcdd55d50f1",
-      "byteLength": 4270,
+      "sha256": "2981659bf925bd40ee581d99f8ebc1715f7f5ca9344d320c8d926a39103e7c37",
+      "byteLength": 4619,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-testing/SKILL.md",
-      "sha256": "f8d2c587bacba3e5912f425ef4068a6f5700a414980e34b9fac48136a32046fb",
-      "byteLength": 5263,
+      "sha256": "92910d63345646892ce76e8b65ea75fbf7162936d81113feef535201476277fa",
+      "byteLength": 5607,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-threading/SKILL.md",
-      "sha256": "9e5535f97462414bee58bea60993e4990bb65a3e3b823b11ee1949327b8082eb",
-      "byteLength": 4385,
+      "sha256": "be6b7a0a38bfa97ed95f0ee2cea2e274931855a4fdac2a091bfe83e9f843e493",
+      "byteLength": 4742,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-vcl/SKILL.md",
-      "sha256": "97c6d0f276770c8c348abd7e42f61b12caebee78e0e3efe0c8e9a2fcf2a58d7b",
-      "byteLength": 4017,
+      "sha256": "cd01648984c28bb2831accdd420042cca1ccf7cac53cc31814a1b2b8fab1f30c",
+      "byteLength": 4363,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7-win32/SKILL.md",
-      "sha256": "5feb1ad96f4d1bd534ac10880f99578866cc6b830b2594c16d465e569ce542b9",
-      "byteLength": 5176,
+      "sha256": "367f5ec8b508c22aa117f1e77e5ba20f08fd0db578861be840d104c6347f1c8a",
+      "byteLength": 5513,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7/SKILL.md",
-      "sha256": "3779fc6c9b4678ccf6caa4e28a19eaf574fb5cdf73849019eacb29c15a2cfb7b",
-      "byteLength": 2894,
+      "sha256": "110f2d59a865cdb7e65802c377e64da025b889a27e613899d998b6b41ab0b417",
+      "byteLength": 3215,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "stacks/delphi7/skills/delphi7/references/compatibility.md",
-      "sha256": "b3fa3684ab140fd0af580d9bf71a69804229a02a3ce10aac16d79bb79c247ca7",
-      "byteLength": 3540,
+      "sha256": "8f5d272dde8a6d9c496641dbea91f0aa4d9785a8623d0c54e78208d7b0a1f408",
+      "byteLength": 24073,
       "license": "MIT",
-      "basis": "Existing owner-attested original Toolkit work; reviewed public editorial derivative."
+      "basis": "Original Delphi 7 guidance and independently authored examples; consulted declarations are not redistributed. Owner-authorized MIT grant retained."
     },
     {
       "path": "tests/README.md",
-      "sha256": "c55902c7f935fd24245359e231d7a4a0abd3383d7753f0f0206ad08ebd87dd1f",
-      "byteLength": 813,
+      "sha256": "ab0c68a7153e3fd9cc6abf4ef2636010b0168f995da7ffc79793c5f6a8bd10d2",
+      "byteLength": 3781,
       "license": "MIT",
-      "basis": "New original v1.0.2 synthetic regression or documentation under owner-authorized MIT; no third-party project content."
+      "basis": "Original inspection/configuration and regression maintenance; no compiler execution or third-party implementation added. Owner-authorized MIT grant retained."
+    },
+    {
+      "path": "tests/lifecycle/test-skill-closure.ps1",
+      "sha256": "205e079a8d0a151888c03b457332c62c7861058c82ad0e0e408f232b8c3ae07c",
+      "byteLength": 7812,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
+    },
+    {
+      "path": "tests/project/test_configuration.py",
+      "sha256": "696b529864b745151fe233192673eaf16bcd525cf1d3fb15732861658c7d225e",
+      "byteLength": 13169,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
+    },
+    {
+      "path": "tests/project/test_dependencies.py",
+      "sha256": "f05254b3ccdd05b7c5bf213805f47ad5a56d4f91bfc01a32e4c763e3db441ab5",
+      "byteLength": 17743,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
+    },
+    {
+      "path": "tests/release/test_inventory.py",
+      "sha256": "1d00522586575371560cbbb8c24ff7099c21594cb69275529e67625b0e6ba80e",
+      "byteLength": 4992,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
     },
     {
       "path": "tests/run.ps1",
-      "sha256": "3dc958fb205ace21ffc3dec89231276bde1dd4d034d3691ee7222561aacc8a85",
-      "byteLength": 2615,
+      "sha256": "4ae1120248aacd303bbf3d296406c81b033e94f6656f19db34fd2b83272e964f",
+      "byteLength": 2879,
       "license": "MIT",
-      "basis": "New original v1.0.2 synthetic regression or documentation under owner-authorized MIT; no third-party project content."
+      "basis": "Original inspection/configuration and regression maintenance; no compiler execution or third-party implementation added. Owner-authorized MIT grant retained."
     },
     {
       "path": "tests/static/test-compatibility.ps1",
@@ -671,10 +734,17 @@
     },
     {
       "path": "tools/release/build.ps1",
-      "sha256": "7013e6f1aa5a57561300cd922ea453d5a38014487517f7ec628b66fa7bb38e7d",
-      "byteLength": 7699,
+      "sha256": "c8270830b8ebb3c1f206f6cf5b5827c0fb5d7df4eaad16c941da688ecb67c838",
+      "byteLength": 8708,
       "license": "MIT",
-      "basis": "Owner-attested original Toolkit work with reviewed v1.0.1 maintenance changes; MIT grant retained."
+      "basis": "Original lifecycle closure, release inventory, or documentation maintenance; existing user/security authorization unchanged. Owner-authorized MIT grant retained."
+    },
+    {
+      "path": "tools/release/verify-source.py",
+      "sha256": "0930a21c7eab1c55266fe0f29559c7a7fbef1fc4b34cf0f5dc4277c7b9ecd2da",
+      "byteLength": 4493,
+      "license": "MIT",
+      "basis": "New original v1.1 diagnostic, synthetic test, CI or guide under owner-authorized MIT; no external project source."
     }
   ],
   "thirdPartyNotices": [

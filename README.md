@@ -1,4 +1,4 @@
-# Codex Development Toolkit 1.0.2
+# Codex Development Toolkit 1.1.0
 
 [한국어](README.ko.md) · [Release notes](RELEASE-NOTES.md)
 
@@ -8,8 +8,8 @@ A Delphi 7 Toolkit for Codex: task-specific Skills, byte-preserving inspection, 
 
 ## Features
 
-- Twelve Skills with five required local references.
-- Read-only project/configuration inspection and constrained build-review manifests.
+- Twelve Skills and five required references keep the seventeen-file installation mapping, with 28 original Pascal example blocks loaded on demand.
+- Read-only project/dependency analysis, explicit external-file registration and expanded CFG/DOF diagnostics; strict build-review preparation remains separate.
 - Static encoding, compatibility and PAS–DFM checks.
 - Explicit project-guide plan/apply and MCP registration proposals.
 - Owned-scope install, status, backup, update, content restore, removal and limited intent abort.
@@ -49,11 +49,11 @@ For known CP949 input, pass `-Encoding CP949` to any static checker. See [static
 
 ## Skills
 
-Describe the Delphi 7 task naturally, or name a Skill when needed. Choose guidance by task and risk; discovery is not proof of loading or application. See the [Skill catalog](docs/user/skills.md). No productivity, cost or quality improvement rate is promised.
+Describe the Delphi 7 task naturally, or name a Skill when needed. Choose guidance by task and risk; discovery is not proof of loading or application. See the [Skill catalog](docs/user/skills.md) and [example index](docs/example-index.md). Examples have declaration/static review only; none was compiled or executed. No productivity, cost or quality improvement rate is promised.
 
 ## Integration
 
-Start with [project inspection](docs/user/integration.md). Project-guide `plan` is read-only; explicit `apply` creates one new AGENTS.md and refuses existing instructions. MCP preparation produces a proposal with no execution grants; it does not install or restart a server.
+Start with [project analysis](docs/user/project-analysis.md) ([한국어](docs/user/project-analysis.ko.md)) and [integration](docs/user/integration.md). External registrations verify declared files against their pins; caller-supplied provenance is not authenticated vendor origin or evidence of actual compiler selection. Expanded CFG/DOF diagnostics do not relax strict build preparation. Project-guide `plan` is read-only; explicit `apply` creates one new AGENTS.md and refuses existing instructions. MCP preparation produces a proposal with no execution grants; it does not install or restart a server.
 
 ## Build and verification
 
@@ -65,7 +65,7 @@ To reproduce the distribution archive from this source, use an existing empty ou
 pwsh -NoProfile -File ./tools/release/build.ps1 -OutputDirectory '<new-existing-empty-directory>'
 ```
 
-This creates one new ZIP using the fixed package inputs. It does not compile Delphi, install Skills or overwrite an existing archive. Archive reproduction does not qualify a host or grant execution permission.
+This creates one new ZIP using the fixed package inputs. It does not compile Delphi, install Skills or overwrite an existing archive. Archive reproduction does not qualify a host or grant execution permission. Public synthetic tests and the development repository CI workflow are described in [tests](tests/README.md). Local validation is recorded; the GitHub-hosted workflow has not been run for this release.
 
 ## Update and uninstall
 
@@ -73,7 +73,7 @@ Use the same PackageRoot with `Toolkit.ps1 -Action update`, `backup`, `restore` 
 
 ## Limits
 
-Current-PC lifecycle evidence uses synthetic hosts; earlier first-installation/discovery was observed for an actual user. The latest actual-user lifecycle and other-PC behavior are not qualified. Complete SACL/file-ID restoration and general crash rollback are not supported. See [Known Issues](docs/user/known-issues.md).
+The 1.1.0 cross-version lifecycle evidence comprises 32 checks using a synthetic Home, including backup/update/restore/removal. No actual-user installation or update was performed for 1.1.0. Earlier first-installation/discovery was observed for an actual user; that does not qualify the latest actual-user lifecycle or other-PC behavior. Complete SACL/file-ID restoration and general crash rollback are not supported. See [Known Issues](docs/user/known-issues.md).
 
 ## Troubleshooting
 

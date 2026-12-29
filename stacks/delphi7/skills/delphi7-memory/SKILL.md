@@ -25,3 +25,7 @@ For each resource, map acquisition → success condition → owner/borrowers →
 ## Verification
 
 For normal, intermediate-failure, early-return and shutdown paths, establish exactly one final cleanup owner for each successful acquisition and cleanup after last use. For suspected leaks, compare counts by resource type before/after repeated equivalent work and after normal shutdown; distinguish intentional caches from unrecovered resources. Without measurement permission/evidence, provide a measurement plan and static findings only. Source analysis alone does not prove leak resolution, runtime safety or actual DCC32 build success.
+
+## Examples on demand
+
+Load only the relevant section of the [ownership, containers and pointer examples](../delphi7/references/compatibility.md#memory). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

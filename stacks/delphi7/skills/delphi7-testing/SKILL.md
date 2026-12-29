@@ -42,3 +42,7 @@ Evaluate supplied historical execution evidence separately after checking origin
 Link input/executable paths and hashes to the relevant build evidence. Record version, dependency selection, defines, checking options, code-page differences, tool/arguments, times, numeric exits, sanitized logs and planned/executed/missing cases with actual values. Hold configuration-specific regression judgment if the executable/configuration link is unclear.
 
 Pass only cases whose observed criteria match and whose cleanup is confirmed in the assessed execution. Separate mismatch, timeout/interruption, skipped and blocked execution. Exit 0 or an old log alone is not success. Preserve failures without automatic retries. Keep static-review, actual DCC32-build and test-execution judgments separate.
+
+## Examples on demand
+
+Load only the relevant section of the [explicit assertion and exception tests](../delphi7/references/compatibility.md#testing). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

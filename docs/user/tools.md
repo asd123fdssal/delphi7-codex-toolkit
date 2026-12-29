@@ -6,7 +6,7 @@
 
 | Entry | Purpose |
 |---|---|
-| `stacks/delphi7/scripts/prepare-build-review.py --inspect-json <request>` | Bounded read-only project inventory. |
+| `stacks/delphi7/scripts/prepare-build-review.py --inspect-json <request>` | Read-only project/dependency analysis, explicit external-file registration and CFG/DOF diagnostics. |
 | `stacks/delphi7/scripts/prepare-build-review.py --request-json <request>` | Strict pending build review; no compilation. |
 | `stacks/delphi7/scripts/prepare-mcp-registration.py --profile <file> --profile-sha256 <hash> --output <new-file>` | Private registration proposal; no grants or host modification. |
 | `common/project-activation/project-guide.ps1` | Explicit read-only plan or new AGENTS.md creation. |
@@ -14,6 +14,14 @@
 | `installers/codex-skills/parent-bootstrap.ps1` | Separate planning/creation of missing loader parents. |
 
 See [integration](integration.md) and [installation](installation.md) for exact input and mutation contracts. Source-repository environment/build/fixture commands absent from this archive are not required by these workflows.
+
+## Project analysis in 1.1.0
+
+See [project analysis](project-analysis.md) ([한국어](project-analysis.ko.md)) for the existing request fields and optional `external_inventory` schema. Analysis retains unresolved references, competing candidates, conditional context and configuration diagnostics. It reads only explicitly registered external files and checks raw size/hash pins; it does not enumerate unregistered external directories or parse their source bodies.
+
+For registered RTL/VCL entries, `verifiedRTL`/`verifiedVCL` describes matching declared bytes. Provenance is supplied by the caller: `provenanceAuthenticated: false` and `compilerSelectionVerified: false` remain material limits. Neither a review identifier nor a familiar Unit name authenticates a vendor, proves compiler selection, grants execution authority or establishes complete dependency closure.
+
+CFG/DOF analysis now distinguishes compiler-affecting, IDE metadata, runtime/debug, environment-dependent, unsupported and risky settings while preserving order, duplicates and conflicts. The strict `--request-json` build-preparation contract is unchanged and may reject a project that can be inspected. Inspection does not rewrite inputs, expand unsupported macros into authorization or compile anything.
 
 ## Static checks
 
@@ -53,6 +61,12 @@ DFM analysis records skipped property spans and whether structural analysis is p
 | 3 | unknown | Unresolved encoding or analysis. |
 
 Mixed results use precedence 2 → 1 → 3 → 0. Inspection/build-review Python commands instead return 0 for report/pendingReview, 2 for blocked input and 1 for unavailable/unexpected analysis. Guide commands return 0 for planReady/creation, 1 for held plans and 2 for caught failures. Installation has its own [exit contract](installation.md#read-only-status).
+
+## Examples and public verification
+
+The [example index](../example-index.md) links to sections in the existing five references. Twelve Skill names and the seventeen-file installed mapping remain unchanged. The 28 original Pascal example blocks were checked against declarations and reviewed statically; none was compiled or executed. Review each fragment's ownership, thread/provider and surrounding-class prerequisites before adapting it.
+
+The [public test guide](../../tests/README.md) separates static inspection, project analysis, real-module closure calls and synthetic inventory tests. The 32-check synthetic-Home lifecycle evidence is separate from those public suites and does not establish actual-user installation/update. The included CI workflow has local validation only; GitHub-hosted execution has not been performed for this release.
 
 ## What checks do not prove
 

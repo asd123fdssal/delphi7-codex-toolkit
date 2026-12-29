@@ -3,7 +3,9 @@
 The UTF-8 JSON object must supply the nine prepare_review_manifest arguments.
 Use codecs={} for ASCII-only sources. Explicit null search/defines retain CFG
 proposals. Output contains local paths and fingerprints. No execution mode.
-Inspection instead accepts project_root/entry/codecs only; explicit codecs are
+Inspection accepts project_root/entry/codecs plus optional external_inventory;
+this is a list of exact registered file pins, not an external search path.
+Explicit codecs are
 reading assumptions, not encoding confirmation or an executable manifest.
 """
 import importlib
@@ -41,7 +43,8 @@ def review(filename, *, inspect_only=False):
         except (ValueError, RecursionError):
             return blocked('invalidRequestJson')
         fields = INSPECT_FIELDS if inspect_only else FIELDS
-        paths.check(type(request) is dict and request.keys() == fields, 'invalidRequest')
+        valid_fields = (fields, fields | {'external_inventory'}) if inspect_only else (fields,)
+        paths.check(type(request) is dict and set(request) in valid_fields, 'invalidRequest')
         paths.check(type(request['codecs']) is dict, 'invalidCodecMap')
         if inspect_only:
             inspection = importlib.import_module(pkg.__name__ + '.d7_project_inspection')

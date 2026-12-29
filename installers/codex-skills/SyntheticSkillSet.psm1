@@ -426,18 +426,36 @@ function Get-D93Plan {
 
 function Assert-SkillSetClosure($PackageRoot) {
     $links = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $skillRoot = [IO.Path]::GetFullPath((Join-Path $PackageRoot 'stacks/delphi7/skills'))
     foreach ($target in $script:Targets.Values) {
-        $path = Join-LcPath $PackageRoot ('stacks/delphi7/skills/'+$target)
+        $path = Join-LcPath $skillRoot $target
         $body = $script:Utf8.GetString([IO.File]::ReadAllBytes($path))
-        if ($target.EndsWith('/SKILL.md',[StringComparison]::Ordinal) -and
-            ![regex]::IsMatch($body,'(?m)^description: [^\r\n]+\r?$')) { throw 'SkillDescriptionMissing' }
+        if ($target.EndsWith('/SKILL.md',[StringComparison]::Ordinal) -and ![regex]::IsMatch($body,'(?m)^description: [^\r\n]+\r?$')) { throw 'SkillDescriptionMissing' }
         foreach ($match in [regex]::Matches($body,'\]\(([^)]+)\)')) {
             $link = $match.Groups[1].Value
             if ($link.StartsWith('https://',[StringComparison]::Ordinal)) { continue }
-            if ($link -cnotmatch '\Areferences/[a-z-]+\.md\z') { throw 'UnsupportedLocalLink' }
-            $destination = $target.Substring(0,$target.LastIndexOf('/')+1)+$link
+            if ($link -cnotmatch '\A(?:(?:\.\./[a-z0-9-]+/)?references/[a-z-]+\.md)?(?:#[a-z0-9-]+)?\z' -or !$link) { throw 'UnsupportedLocalLink' }
+            $parts = $link.Split('#')
+            $absolute = if ($parts[0]) { [IO.Path]::GetFullPath((Join-Path ([IO.Path]::GetDirectoryName($path)) $parts[0])) } else { $path }
+            $destination = [IO.Path]::GetRelativePath($skillRoot,$absolute).Replace('\','/')
             if ($destination -cnotin @($script:Targets.Values)) { throw 'UnclosedReference' }
-            $null = $links.Add($destination)
+            if ($parts.Count -eq 2) {
+                $reference = $script:Utf8.GetString([IO.File]::ReadAllBytes($absolute))
+                $headings = [Collections.Generic.List[string]]::new()
+                $fenceCharacter = ''; $fenceLength = 0
+                foreach($line in ($reference -split '\r\n|\n|\r')) {
+                    $fence = [regex]::Match($line,'^ {0,3}(`{3,}|~{3,})(.*)$')
+                    if($fenceCharacter) {
+                        if($fence.Success -and $fence.Groups[1].Value[0] -ceq $fenceCharacter -and $fence.Groups[1].Length -ge $fenceLength -and !$fence.Groups[2].Value.Trim()) { $fenceCharacter='';$fenceLength=0 }
+                        continue
+                    }
+                    if($fence.Success) { $fenceCharacter=$fence.Groups[1].Value[0];$fenceLength=$fence.Groups[1].Length;continue }
+                    $heading=[regex]::Match($line,'^#{1,6} +(.+?)\s*$')
+                    if($heading.Success) { $headings.Add((($heading.Groups[1].Value.Trim().ToLowerInvariant() -replace '[^a-z0-9 -]','') -replace ' ','-')) }
+                }
+                if ($parts[1] -cnotin $headings) { throw 'UnclosedReferenceAnchor' }
+            }
+            if (!$destination.EndsWith('/SKILL.md',[StringComparison]::Ordinal)) { $null = $links.Add($destination) }
         }
     }
     if ($links.Count -ne 5) { throw 'ReferenceClosureMismatch' }

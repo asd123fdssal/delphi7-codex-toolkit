@@ -39,9 +39,13 @@ while($cursor.Length -gt $root.Length){Need ((InspectNode $cursor).PSIsContainer
 Need (!(InspectNode $controlPath).PSIsContainer -and (Get-Item -LiteralPath $controlPath).Length -le 1MB) 'CONTROL_FILE'
 $controlBytes=ReadBounded $controlPath (Get-Item -LiteralPath $controlPath).Length
 $spec=$utf8.GetString($controlBytes)|ConvertFrom-Json -AsHashtable
-Need ($spec.schemaVersion -eq 1 -and $spec.version -is [string] -and $spec.version -cmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z' -and $spec.files -is [array] -and $spec.files.Count -gt 0 -and $spec.files.Count -le 400) 'CONTROL_SCHEMA'
+Need ($spec.schemaVersion -in 1,2 -and $spec.version -is [string] -and $spec.version -cmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z' -and $spec.files -is [array] -and $spec.files.Count -gt 0 -and $spec.files.Count -le 400) 'CONTROL_SCHEMA'
+$development=@()
+if($spec.schemaVersion -eq 2){Need ($spec.developmentFiles -is [array] -and $spec.developmentFiles.Count -le 100) 'DEVELOPMENT_SCHEMA';$development=@($spec.developmentFiles)}
+$developmentPaths=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach($row in $development){Need ($row.path -is [string] -and ($row.path.StartsWith('.github/',[StringComparison]::Ordinal) -or $row.path.StartsWith('prototypes/',[StringComparison]::Ordinal))) 'DEVELOPMENT_PATH';Need ($developmentPaths.Add($row.path)) 'DUPLICATE_DEVELOPMENT_INPUT'}
 $map=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach($row in $spec.files){
+foreach($row in @($spec.files)+$development){
     Need ($row.path -is [string] -and $row.path -cmatch '\A[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*\z' -and $row.path.Length -le 220 -and $row.path -cne $control) 'INPUT_PATH'
     Need (@($row.path.Split('/')|Where-Object {$_ -in @('.','..','.git') -or $_.EndsWith('.') -or $_ -match '^(con|prn|aux|nul|com[0-9]|lpt[0-9])($|\.)'}).Count -eq 0) 'INPUT_PATH'
     Need ($row.sha256 -is [string] -and $row.sha256 -cmatch '\A[0-9a-f]{64}\z' -and ($row.byteLength -is [int] -or $row.byteLength -is [long]) -and $row.byteLength -ge 0 -and $row.byteLength -le 1MB) 'INPUT_DIGEST'
@@ -75,13 +79,17 @@ function ReadInputs {
             }else{Need ($rel -ceq $control -or ($map.ContainsKey($rel) -and $rel -cin $map.Keys)) 'UNLISTED_FILE';[void]$found.Add($rel)}
         }
     }
-    Need ($found.Count -eq $map.Count+1) 'MISSING_FILE'
+    # Development-only files are all present in a checkout or all absent in a ZIP.
+    $developmentFound=@($developmentPaths|Where-Object {$found.Contains($_)}).Count
+    Need ($developmentFound -eq 0 -or $developmentFound -eq $developmentPaths.Count) 'PARTIAL_DEVELOPMENT_INPUT'
+    Need ($found.Count -eq $spec.files.Count+1+$developmentFound) 'MISSING_FILE'
     $files=[ordered]@{};$total=0
     foreach($name in $map.Keys){
+        if($developmentPaths.Contains($name) -and !$developmentFound){continue}
         $path=Join-Path $root $name;Assert-LcPath $path -Required
         $total+=$map[$name].byteLength;Need ($total -le 12MB) 'INPUT_LIMIT'
         $bytes=ReadBounded $path $map[$name].byteLength $map[$name].sha256
-        $files[$name]=$bytes
+        if(!$developmentPaths.Contains($name)){$files[$name]=$bytes}
     }
     $null=ReadBounded $controlPath $controlBytes.Length (Hash $controlBytes)
     $files[$control]=$controlBytes

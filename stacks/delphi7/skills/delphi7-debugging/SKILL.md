@@ -29,3 +29,7 @@ Separate observations/locations, supporting and contradicting evidence for each 
 Do not hide symptoms by ignoring exceptions, adding arbitrary delays, deleting DCUs or changing options. Diagnosis alone does not authorize instrumentation, source edits or another execution. Proposed fixes must preserve public contracts, file formats and PAS–DFM links, and match installed Delphi 7 RTL/VCL declarations. Exclude alternatives requiring modern syntax, UnicodeString, TEncoding, TTask or namespaced Units.
 
 Evaluate user-supplied IDE/runtime evidence separately after verifying its origin, target configuration and executable identity. The agent's compilation/execution route is the provided Pascal MCP with verified Delphi 7 support and required isolation. Confirm separate permission for each operation; do not bypass it through the shell. Do not report build success without actual DCC32 evidence.
+
+## Examples on demand
+
+Load only the relevant section of the [exception logging and discriminating checks](../delphi7/references/compatibility.md#debugging). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

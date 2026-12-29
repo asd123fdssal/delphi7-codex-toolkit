@@ -2,7 +2,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $path = Join-Path $PSScriptRoot 'SyntheticSkillSet.psm1'
-if ((Get-FileHash -LiteralPath $path).Hash -cne '66C3B8B1F0A20F9457C089C9ED397A0AC454E25C7A964E8A830D7B47F14F4C21') { throw 'SkillSetDependencyMismatch' }
+if ((Get-FileHash -LiteralPath $path).Hash -cne '8816C35CB753296BD54AF7AE954C76200F5205CF34842EA563CADAF837D324C3') { throw 'SkillSetDependencyMismatch' }
 $script:SkillSet = Import-Module $path -Scope Local -PassThru
 
 function Get-D93SharedLayout {

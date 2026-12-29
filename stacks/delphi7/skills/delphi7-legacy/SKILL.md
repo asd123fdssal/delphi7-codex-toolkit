@@ -26,3 +26,7 @@ When moving event handlers or component fields, preserve existing names, signatu
 - Before the first linked-file write, establish permission, writability, original hashes/backups, editor preservation, expected bytes and recovery conditions for the entire set. Check concurrent changes immediately before each write; compare all bytes/links afterward. Stop additional saves, form loads and builds on partial failure/mismatch. Recover from an authorized backup only for a confirmed state produced by this write, never overwriting external changes.
 - At each step, compare normal, boundary, failure, cancellation and shutdown behavior for the same inputs/configuration. Include exception and side-effect ordering. Do not broaden changes while differences are unexplained. Evaluate supplied IDE/runtime evidence separately with source/configuration checks. Static-only comparison leaves build/runtime equivalence and external paths unverified.
 - The agent's compilation/execution route is the provided Pascal MCP with verified Delphi 7 support and required isolation. Confirm each operation's permission; do not bypass it through the shell. Actual DCC32 evidence is required for build-success claims.
+
+## Examples on demand
+
+Load only the relevant section of the [minimal extraction example](../delphi7/references/compatibility.md#refactoring). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

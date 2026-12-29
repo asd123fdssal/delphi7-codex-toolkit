@@ -21,3 +21,7 @@ Reuse available general planning, incremental implementation, debugging or revie
 - Syntax outside that list also needs Delphi 7-era evidence or an authorized Delphi 7 compilation of the relevant branch. Consult the applicable items in the [compatibility checklist](references/compatibility.md) for syntax, APIs, objects, events and threads. Check APIs against the actual installed Delphi 7 sources; defer the affected change if their declarations cannot be verified.
 - Compare public contracts and affected callers before and after the change. Check cleanup responsibility on normal, exceptional and shutdown paths, VCL main-thread access, synchronization and PAS–DFM links. Record inspected files/symbols, unverified branches and needed regression cases.
 - Distinguish static review from actual compilation and execution. Run only separately authorized builds through the provided Pascal MCP; do not bypass it through the shell. Use `delphi7-build` if available. Do not report build success without actual DCC32 evidence.
+
+## Examples on demand
+
+Load only the relevant section of the [syntax and API replacements](references/compatibility.md#syntax). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

@@ -35,3 +35,7 @@ Trace the exact installed version and implementation; a product-version label al
 ## Verification
 
 Trace normal save, failure of the second update, lost commit response and form closure separately. Compare the owning session, expected data/cache state, propagated errors, remaining resources and UI access. Record source paths/symbols and unknown branches. Static analysis is not evidence of actual DB changes, recovery or successful compilation.
+
+## Examples on demand
+
+Load only the relevant section of the [parameterized query and transaction example](../delphi7/references/compatibility.md#database). These are original, statically reviewed examples; compilation and execution are not verified. Keep the project's existing structure and inspect its selected declarations before adapting them.

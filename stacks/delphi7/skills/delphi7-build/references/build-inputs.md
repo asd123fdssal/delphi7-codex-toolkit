@@ -21,3 +21,81 @@ Verify the target environment's configuration files, version, fingerprints and s
 Do not dump the registry or entire system. An observation at one stage does not establish another stage. Without a direct selection record, determine whether every effective search path—including working-directory and implicit paths—was controlled and only the intended file could be selected, with no competing same-named PAS/DCU or other candidates. Label uniqueness-based reasoning separately from direct observation.
 
 When neither basis exists for an influential dependency, record configuration equivalence as unverified. For example, two same-named DCUs without selection-path evidence require holding the build beforehand or withholding that configuration's success assessment afterward.
+
+
+## Project-examples
+
+These original Delphi 7 source examples received static review only. They are not build commands, compilation results or permission to run an executable/package. Keep required files in a separately authorized synthetic root. No IDE option, installed component or user's project is changed by reading them.
+
+### Small DPR and Unit
+
+`ExampleApp.dpr` uses an explicit project Unit path; the standard `SysUtils` Unit must resolve from the verified target library configuration. The resource directive is deliberately absent because this console example supplies no RES file.
+
+```pascal
+program ExampleApp;
+
+{$APPTYPE CONSOLE}
+
+uses
+  SysUtils,
+  ExampleValue in 'ExampleValue.pas';
+
+begin
+  WriteLn(DoubleSmallValue(21));
+end.
+```
+
+`ExampleValue.pas`:
+
+```pascal
+unit ExampleValue;
+
+interface
+
+function DoubleSmallValue(Value: Integer): Integer;
+
+implementation
+
+function DoubleSmallValue(Value: Integer): Integer;
+begin
+  Result := Value * 2;
+end;
+
+end.
+```
+
+This example's input is 21. Reuse with arbitrary integers needs an overflow contract; do not generalize the expected result 42 beyond the stated input. Preserve the actual project's resource directives and initialization order rather than replacing its DPR with this one.
+
+### DPK is a different artifact contract
+
+`ExamplePackage.dpk` reuses the Unit above and targets the existing `rtl` package. It has no registration code or design-time installation step.
+
+```pascal
+package ExamplePackage;
+
+requires
+  rtl;
+
+contains
+  ExampleValue in 'ExampleValue.pas';
+
+end.
+```
+
+Resolve the actual `rtl.dcp` and relevant DCUs under the controlled Delphi 7 search paths. An authorized package compile must collect fresh BPL/DCP and any expected DCU outputs separately. Compiling does not install the package in the IDE or execute it. Do not add VCL/third-party packages solely to silence missing dependencies.
+
+### Conditional compilation
+
+Use a known target symbol such as `VER150` when the branch is supported by the exact compiler configuration. This local constant example avoids newer `CompilerVersion` assumptions:
+
+```pascal
+{$IFDEF VER150}
+const
+  TargetCompilerFamily = 'Delphi 7';
+{$ELSE}
+const
+  TargetCompilerFamily = 'Unverified compiler';
+{$ENDIF}
+```
+
+Place the branch in a declaration region. The string is only a source-level selection marker, not evidence of a compiler version, patch level or successful build. Record active defines and include selection. A static checker that cannot resolve a branch must retain unknown/partial status; it must not report both branches as an actually compiled path.
