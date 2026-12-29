@@ -1,0 +1,62 @@
+{
+  "review": [
+    "delphi7-review",
+    "compatibility",
+    "Compatibility and public contract review"
+  ],
+  "language": [
+    "delphi7",
+    "language-compiler",
+    "Language and compiler directives"
+  ],
+  "build": [
+    "delphi7-build",
+    "build-dependencies",
+    "Build inputs and dependencies"
+  ],
+  "legacy": [
+    "delphi7-legacy",
+    "vcl",
+    "Legacy behavior and hidden dependencies"
+  ],
+  "encoding": [
+    "delphi7-encoding",
+    "strings-encoding",
+    "Byte preservation and format identification"
+  ],
+  "vcl": [
+    "delphi7-vcl",
+    "vcl",
+    "Form lifetime and PAS-DFM pairing"
+  ],
+  "memory": [
+    "delphi7-memory",
+    "memory-resources",
+    "Ownership and exception-safe release"
+  ],
+  "threading": [
+    "delphi7-threading",
+    "threading",
+    "Worker shutdown and VCL synchronization"
+  ],
+  "database": [
+    "delphi7-database",
+    "database",
+    "Dataset state and transactions"
+  ],
+  "win32": [
+    "delphi7-win32",
+    "win32",
+    "Calling conventions and handle lifetime"
+  ],
+  "debugging": [
+    "delphi7-debugging",
+    "debugging-testing",
+    "Reproduction and evidence-based diagnosis"
+  ],
+  "testing": [
+    "delphi7-testing",
+    "debugging-testing",
+    "Regression cases and verification evidence"
+  ]
+}

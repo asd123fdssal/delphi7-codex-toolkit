@@ -1,0 +1,2 @@
+# Preserve tracked bytes; disable line-ending, filter, ident and encoding transforms.
+* -text -filter -ident -working-tree-encoding

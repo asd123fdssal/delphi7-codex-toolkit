@@ -1,0 +1,26 @@
+{
+  "delphi7.py": {
+    "byteLength": 12075,
+    "sha256": "fc68df834d25a7cf51b839f37a7e91d0d6cd324d195052a592f372f44e2955ab"
+  },
+  "d7_paths.py": {
+    "byteLength": 4686,
+    "sha256": "c19c5729cfd1df52e1c4c86dd48493d50d60399bc621473bc5908329a7df2be1"
+  },
+  "d7_project_bridge.py": {
+    "byteLength": 8962,
+    "sha256": "4b5d1647b38798167179bfa155752dbe1142b8c59f7e4dd058806f81d59d01e6"
+  },
+  "d7_file_candidate.py": {
+    "byteLength": 10742,
+    "sha256": "df00fcf75426b340e87d29b5df2e0288fd0890c5f5f90d7c5f983f6c525226b2"
+  },
+  "d7_transport.py": {
+    "byteLength": 8861,
+    "sha256": "188dca6e4bf1d39a2ec2ec459beccc15b7c41905b6e7dc59b36b948033012c37"
+  },
+  "d7_job.py": {
+    "byteLength": 4092,
+    "sha256": "c3a76d6962d350ad600634f28c7721f98b09dd6e218b2f4eaab748d8ab2a2378"
+  }
+}
