@@ -19,3 +19,5 @@ CFG/DOF diagnostics distinguish compiler-affecting, IDE metadata, runtime/debug,
 Synthetic coverage includes DPR/DPK, console/library shapes, multiple units, subfolders, shared declared libraries, INC/RES, conditional references, same-name candidates, Korean CP949 input and bounded larger reference sets. This is static analysis coverage, not a claim that all such projects compile. Reports contain local paths and must be treated as private evidence.
 
 No input rewriting, encoding conversion, compiler invocation, automatic manifest approval or existing-user installation is performed. Other PCs, standard users, real IDE equivalence and complete external dependency selection remain unverified.
+
+Candidate evidence includes `declarationReferences`: 1-based `referenceIndex` values addressing the original dependency records. Those records retain the declaration owner and lexical conditions. Multiple declarations of the same candidate remain distinguishable. These IDs are local to one report, are not source line numbers and do not prove which branch or file the compiler selects. No new lexer or conditional evaluator is used.

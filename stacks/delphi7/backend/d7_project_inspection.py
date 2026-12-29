@@ -31,6 +31,7 @@ class _Inspection:
         self.queue = deque()
         self.references = 0
         self.declared_units = {}
+        self.declaration_references = {}
         self.unit_headers = {}
         self.lookups = 0
         self.result['candidateLookupTruncated'] = False
@@ -111,7 +112,7 @@ class _Inspection:
     def reference(self, owner, kind, name, target, explicit=False, conditions=(), conditions_known=True):
         self.references += 1
         check(self.references <= 2048, 'dependencyLimit')
-        row = dict(owner=str(owner), kind=kind, name=name, explicit=explicit,
+        row = dict(referenceIndex=self.references, owner=str(owner), kind=kind, name=name, explicit=explicit,
                    status='unresolvedInInspectedFolders',
                    selectionVerified=False, condition='notEvaluated',
                    conditions=list(conditions), conditionsContext=(
@@ -154,6 +155,9 @@ class _Inspection:
             candidates = sorted(set(candidates) | self.declared_units.get(name.casefold(), set()), key=str)
         if kind == 'unit' and explicit and owner.suffix.lower() in ('.dpr', '.dpk'):
             self.declared_units.setdefault(name.casefold(), set()).update(candidates)
+            origins = self.declaration_references.setdefault(name.casefold(), {})
+            for candidate in candidates:
+                origins.setdefault(candidate, []).append(row['referenceIndex'])
         row['candidates'] = list(map(str, candidates))
         declared = self.declared_units.get(name.casefold(), set()) if kind == 'unit' else set()
         row['candidateEvidence'] = [dict(path=str(p), sources=(
@@ -485,6 +489,12 @@ class _Inspection:
 
     def classify_candidates(self):
         for row in self.result['dependencies']:
+            # Origin IDs address dependencies[ID - 1], retaining the declaration's
+            # owner and lexical conditions without copying or evaluating them.
+            # Resolve after all entry declarations; the lexer supplies no lines.
+            origins = self.declaration_references.get(row['name'].casefold(), {}) if row['kind'] == 'unit' else {}
+            for candidate in row.get('candidateEvidence', []):
+                candidate['declarationReferences'] = list(origins.get(Path(candidate['path']), ()))
             source = row.get('candidates', [])
             compiled = row.get('dcuCandidates', [])
             external = row.get('externalCandidates', [])

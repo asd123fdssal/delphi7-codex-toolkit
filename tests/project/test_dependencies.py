@@ -33,7 +33,7 @@ paths = importlib.import_module(PACKAGE.__name__ + '.d7_paths')
 class DependencyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.fixture_root = Path(os.environ['LOCALAPPDATA']) / 'Temp' / ('d7-deps-' + uuid.uuid4().hex)
+        cls.fixture_root = Path(os.environ.get('D7_TEST_EVIDENCE_ROOT', str(Path(os.environ['LOCALAPPDATA']) / 'Temp'))) / ('d7-deps-' + uuid.uuid4().hex)
         cls.fixture_root.mkdir(parents=True)
         cls.number = 0
 
@@ -83,6 +83,60 @@ class DependencyTests(unittest.TestCase):
         if family in ('rtl', 'vcl'):
             lib['provenance'] = dict(product='Delphi', version='7', reviewId='SyntheticUntrustedClaim')
         return dict(schemaVersion=1, libraries=[lib]), file
+
+    def test_conditional_entry_declarations_reach_candidate_evidence(self):
+        self.write('Demo.dpr', "program Demo; uses {$IFDEF MODE_A} "
+                   "Shared in 'a/Shared.pas', {$ELSE} "
+                   "Shared in 'b/Shared.pas', {$ENDIF} Consumer; begin end.")
+        self.write('a/Shared.pas', self.unit('Shared'))
+        self.write('b/Shared.pas', self.unit('Shared'))
+        self.write('Consumer.pas', self.unit('Consumer', 'Shared'))
+        result = self.inspect()
+        row = next(r for r in result['dependencies'] if r['owner'] == 'Consumer.pas')
+        self.assertEqual(row['classification'], 'ambiguous')
+        self.assertEqual(row['conditions'], [])
+        origins = {Path(item['path']).as_posix(): item['declarationReferences']
+                   for item in row['candidateEvidence']}
+        self.assertEqual(origins, {'a/Shared.pas': [1], 'b/Shared.pas': [2]})
+        for index, branch in ((1, 'then'), (2, 'else')):
+            declaration = result['dependencies'][index - 1]
+            self.assertEqual(declaration['referenceIndex'], index)
+            self.assertEqual(declaration['owner'], 'Demo.dpr')
+            self.assertEqual(declaration['conditionsContext'], 'lexicalFileOnly')
+            self.assertEqual(declaration['conditions'],
+                [dict(directive='IFDEF', symbol='MODE_A', branch=branch)])
+    def test_entry_declaration_origins_duplicate_and_unknown(self):
+        self.write('Demo.dpr', "program Demo; uses Shared in 'a/Shared.pas', "
+                   "{$IFOPT R+} Shared in 'a/Shared.pas', Consumer; begin end.")
+        self.write('a/Shared.pas', self.unit('Shared'))
+        self.write('Consumer.pas', self.unit('Consumer', 'Shared'))
+        result = self.inspect()
+        refs = result['dependencies']
+        self.assertEqual([r['referenceIndex'] for r in refs], list(range(1, len(refs) + 1)))
+        for row in (r for r in refs if r['name'] == 'Shared'):
+            self.assertEqual(row['candidateEvidence'][0]['declarationReferences'], [1, 2])
+            self.assertEqual(row['classification'], 'projectUnit')
+        self.assertEqual(refs[0]['conditions'], [])
+        self.assertEqual(refs[0]['conditionsContext'], 'lexicalFileOnly')
+        self.assertEqual(refs[1]['conditions'], [])
+        self.assertEqual(refs[1]['conditionsContext'], 'unavailableAfterUnsupportedConditional')
+        consumer = next(r for r in refs if r['name'] == 'Consumer')
+        self.assertEqual(consumer['candidateEvidence'][0]['declarationReferences'], [])
+
+    def test_entry_declaration_origin_budget(self):
+        # More than 64 origins remain: use the existing reference budget,
+        # not a new silently truncating provenance limit.
+        self.write('Demo.dpr', 'program Demo; uses ' +
+                   ','.join("Shared in 'a/Shared.pas'" for _ in range(65)) +
+                   ',Consumer; begin end.')
+        self.write('a/Shared.pas', self.unit('Shared'))
+        self.write('Consumer.pas', self.unit('Consumer', 'Shared'))
+        result = self.inspect()
+        row = next(r for r in result['dependencies'] if r['owner'] == 'Consumer.pas')
+        self.assertEqual(row['candidateEvidence'][0]['declarationReferences'], list(range(1, 66)))
+        self.assertEqual(row['classification'], 'projectUnit')
+        self.assertEqual(len(result['dependencies']), 67)
+        self.assertFalse(any('conditions' in item for item in row['candidateEvidence']))
 
     def test_missing_standard_units_do_not_stop_local_diagnostics(self):
         self.write('Demo.dpr', "program Demo; uses SysUtils, Forms, Main in 'src/Main.pas'; begin end.")

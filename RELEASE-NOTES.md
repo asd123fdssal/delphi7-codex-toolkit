@@ -6,6 +6,8 @@ This release provides Delphi 7 guidance, protected inspection, explicit project 
 
 ## Changes in 1.1.0
 
+- Preserve entry unit-in declaration references and conditional context across dependency candidates without selecting a branch. Public source verification now checks declared runtime hashes, sizes, distribution membership and entry registration without loading the runtime.
+
 - Follow-up static fixes handle multi-group routine directives and scope-sensitive Exit calls; DFM checks distinguish qualified event types, local type aliases and abbreviated method implementations. Unresolved types or scopes remain unknown; no Delphi execution is inferred.
 
 - Project inspection distinguishes local, registered RTL/VCL, declared external/third-party, unresolved, ambiguous and conflicting candidates. Explicit registrations pin only the listed files; provenance fields remain caller assertions, not authenticated vendor origin or actual compiler-selection evidence. See [project analysis](docs/user/project-analysis.md) ([한국어](docs/user/project-analysis.ko.md)).

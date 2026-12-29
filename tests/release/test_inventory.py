@@ -14,9 +14,12 @@ class InventoryTests(unittest.TestCase):
   root=Path(tempfile.mkdtemp(prefix='toolkit-inventory-'));(root/'VERSION').write_bytes(b'1.1.0\n')
   write(root/'package.json',dict(packageVersion='1.1.0',files=[]))
   ci=root/'.github/workflows/check.yml';ci.parent.mkdir(parents=True);ci.write_bytes(b'name: synthetic\n')
-  rights=dict(files=[row(root,'VERSION'),row(root,'.github/workflows/check.yml')],thirdPartyNotices=[],generatedMetadata=['licenses/original-files.json','package.json','tools/release/build-inputs.json'])
+  entry='installers/codex-skills/current-user-skills.ps1';runtime='installers/codex-skills/current-user-runtime.json'
+  p=root/entry;p.parent.mkdir(parents=True);p.write_bytes(b'# synthetic entry; never executed\n')
+  write(root/runtime,dict(schemaVersion=1,scope='current-user',entry=entry,files=[row(root,entry)]))
+  rights=dict(files=[row(root,'VERSION'),row(root,'.github/workflows/check.yml'),row(root,entry),row(root,runtime)],thirdPartyNotices=[],generatedMetadata=['licenses/original-files.json','package.json','tools/release/build-inputs.json'])
   write(root/'licenses/original-files.json',rights)
-  control=dict(schemaVersion=2,version='1.1.0',files=[row(root,n) for n in ['VERSION','package.json','licenses/original-files.json']],developmentFiles=[row(root,'.github/workflows/check.yml')])
+  control=dict(schemaVersion=2,version='1.1.0',files=[row(root,n) for n in ['VERSION','package.json','licenses/original-files.json',entry,runtime]],developmentFiles=[row(root,'.github/workflows/check.yml')])
   write(root/'tools/release/build-inputs.json',control);return root,control
  def test_source_and_distribution_are_distinct(self):
   r,c=self.fixture();self.assertEqual(verifier.verify(r)['developmentFiles'],1)
@@ -68,4 +71,39 @@ class InventoryTests(unittest.TestCase):
      return seen
     with patch.object(verifier.os,'lstat',side_effect=observe):
      with self.assertRaisesRegex(ValueError,'linkedPath'):verifier.verify(r)
+
+class RuntimeTests(unittest.TestCase):
+ fixture=InventoryTests.fixture
+ runtime_name='installers/codex-skills/current-user-runtime.json'
+ def mutate(self,r,c,change):
+  runtime=json.loads((r/self.runtime_name).read_bytes());change(runtime);write(r/self.runtime_name,runtime)
+  rights=json.loads((r/'licenses/original-files.json').read_bytes())
+  rights['files']=[row(r,x['path']) for x in rights['files']];write(r/'licenses/original-files.json',rights)
+  c['files']=[row(r,x['path']) for x in c['files']];write(r/'tools/release/build-inputs.json',c)
+ def test_runtime_matching_registration(self):
+  r,c=self.fixture();self.assertEqual(verifier.verify(r)['runtimeFiles'],1)
+ def test_runtime_wrong_digest(self):
+  r,c=self.fixture();self.mutate(r,c,lambda x:x['files'][0].update(sha256='0'*64))
+  with self.assertRaisesRegex(ValueError,'digestMismatch'):verifier.verify(r)
+ def test_runtime_wrong_length(self):
+  r,c=self.fixture();self.mutate(r,c,lambda x:x['files'][0].update(byteLength=1))
+  with self.assertRaisesRegex(ValueError,'digestMismatch'):verifier.verify(r)
+ def test_runtime_entry_not_registered(self):
+  r,c=self.fixture();self.mutate(r,c,lambda x:x.update(entry='VERSION'))
+  with self.assertRaisesRegex(ValueError,'runtimeEntryNotRegistered'):verifier.verify(r)
+ def test_runtime_outside_distribution(self):
+  r,c=self.fixture();self.mutate(r,c,lambda x:x.update(files=[row(r,'.github/workflows/check.yml')]))
+  with self.assertRaisesRegex(ValueError,'runtimeOutsideDistribution'):verifier.verify(r)
+ def test_runtime_escape_not_read(self):
+  r,c=self.fixture();self.mutate(r,c,lambda x:x['files'][0].update(path='../outside'))
+  with self.assertRaisesRegex(ValueError,'invalidPath'):verifier.verify(r)
+ def test_runtime_duplicate(self):
+  r,c=self.fixture();self.mutate(r,c,lambda x:x['files'].append(x['files'][0]))
+  with self.assertRaisesRegex(ValueError,'duplicatePath'):verifier.verify(r)
+ def test_runtime_schema(self):
+  for change in [lambda x:x.update(schemaVersion=True),lambda x:x.update(scope='other'),lambda x:x.update(files=[]),lambda x:x.update(files={})]:
+   with self.subTest(change=change):
+    r,c=self.fixture();self.mutate(r,c,change)
+    with self.assertRaisesRegex(ValueError,'runtimeSchema'):verifier.verify(r)
+
 if __name__=='__main__':unittest.main()

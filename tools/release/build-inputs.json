@@ -14,8 +14,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7ed732412b931e82b58c5606a193c307e4012379b4b1fbf9cb76a3d0bc4b281a",
-      "byteLength": 3479
+      "sha256": "93e7a8fcf5430680846c2ed7d7719c4538272f236b2b39f446feec8d7d45efba",
+      "byteLength": 3755
     },
     {
       "path": "LICENSE",
@@ -39,8 +39,8 @@
     },
     {
       "path": "RELEASE-NOTES.md",
-      "sha256": "ea475c2d7babeba4324aa7268f084c5d18df036b9fa10831649ccbedf737691c",
-      "byteLength": 4399
+      "sha256": "47d87e8eed69f389aa0e614643b03ef0a5d9bf0e9dc8fa57572b02f03cb55517",
+      "byteLength": 4675
     },
     {
       "path": "Toolkit.ps1",
@@ -139,13 +139,13 @@
     },
     {
       "path": "docs/user/project-analysis.ko.md",
-      "sha256": "3061c0dc0e91bd00af4ad400d42791cf83e524dada0da3daa7b910157547785d",
-      "byteLength": 2013
+      "sha256": "11defdc4dea52b239ce663c90d01c449a4747fa2becb1e034f2c676286d5db16",
+      "byteLength": 2431
     },
     {
       "path": "docs/user/project-analysis.md",
-      "sha256": "b16e0511bcc8c60d346cd89ae2bdcc7cb2cb2b365733609c21f04f604cd2586d",
-      "byteLength": 3319
+      "sha256": "643c441d4c83b8b874176955a9fc4b8912acc9b5bf9148df0f84baa1f4af0735",
+      "byteLength": 3754
     },
     {
       "path": "docs/user/quick-start.ko.md",
@@ -284,8 +284,8 @@
     },
     {
       "path": "licenses/original-files.json",
-      "sha256": "e64d0f3a6994c5800fdb0d6f233f2822e959cf4d92b180e20d832be7108a515d",
-      "byteLength": 35994
+      "sha256": "2ae56195181f6d14d24bcbdbd3517d68b0d66eebdfa7ff04503d8a1f30700321",
+      "byteLength": 36649
     },
     {
       "path": "package.json",
@@ -339,8 +339,8 @@
     },
     {
       "path": "stacks/delphi7/backend/d7_project_inspection.py",
-      "sha256": "f1278bb82c6d038be58bd0b5a725ea93e386507c76900185c46a3dd51f9f23b7",
-      "byteLength": 28912
+      "sha256": "fba05f6140ffc805e20deb06dc32e981f5d47a38965f1c0eeb1a9dcf16358acb",
+      "byteLength": 29709
     },
     {
       "path": "stacks/delphi7/backend/d7_transport.py",
@@ -489,8 +489,8 @@
     },
     {
       "path": "tests/README.md",
-      "sha256": "28e800c75e4a748dc1f64189cb0daec2c135afa743ba895c61b612a1d83cae24",
-      "byteLength": 3971
+      "sha256": "1c5e90787adf6c278e75b4f46fd6ab3e7f3ebbe77f9ec2dae907670794a3d2de",
+      "byteLength": 4306
     },
     {
       "path": "tests/lifecycle/test-skill-closure.ps1",
@@ -504,13 +504,13 @@
     },
     {
       "path": "tests/project/test_dependencies.py",
-      "sha256": "f05254b3ccdd05b7c5bf213805f47ad5a56d4f91bfc01a32e4c763e3db441ab5",
-      "byteLength": 17743
+      "sha256": "94cca9e60c831483f067818d43c25051f1826bd2c7971afb3f54c260f9da56d5",
+      "byteLength": 21257
     },
     {
       "path": "tests/release/test_inventory.py",
-      "sha256": "1d00522586575371560cbbb8c24ff7099c21594cb69275529e67625b0e6ba80e",
-      "byteLength": 4992
+      "sha256": "54c08f95bbad8d699ac517dfa04ab3f0a024a0b1f90db7dba94aed31796e24cb",
+      "byteLength": 7611
     },
     {
       "path": "tests/run.ps1",
@@ -539,8 +539,8 @@
     },
     {
       "path": "tools/release/verify-source.py",
-      "sha256": "0930a21c7eab1c55266fe0f29559c7a7fbef1fc4b34cf0f5dc4277c7b9ecd2da",
-      "byteLength": 4493
+      "sha256": "7055e91e7050972d90d726c75c33fb5443cfaa718a839a98760b0d570b66be20",
+      "byteLength": 5583
     }
   ],
   "developmentFiles": [

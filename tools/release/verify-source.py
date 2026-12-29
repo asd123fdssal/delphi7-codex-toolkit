@@ -53,6 +53,21 @@ def verify(root,distribution_only=False):
   if source not in distribution:raise ValueError('payloadOutsideDistribution')
   raw=distribution[source]
   if len(raw)!=r['byteLength'] or hashlib.sha256(raw).hexdigest()!=r['sha256']:raise ValueError('payloadMismatch')
+ # Validate the declared runtime binding, without importing or executing it.
+ runtime_name='installers/codex-skills/current-user-runtime.json'
+ if runtime_name not in distribution:raise ValueError('runtimeManifestMissing')
+ runtime=document(runtime_name)
+ if (type(runtime) is not dict or set(runtime)!={'schemaVersion','scope','entry','files'}
+     or type(runtime['schemaVersion']) is not int or runtime['schemaVersion']!=1
+     or runtime['scope']!='current-user' or type(runtime['files']) is not list
+     or not 1<=len(runtime['files'])<=400
+     or any(type(r) is not dict or set(r)!={'path','sha256','byteLength'} for r in runtime['files'])):
+  raise ValueError('runtimeSchema')
+ runtime_entry=valid_name(runtime['entry'])
+ runtime_paths={valid_name(r['path']) for r in runtime['files']}
+ if not runtime_paths<=set(distribution):raise ValueError('runtimeOutsideDistribution')
+ runtime_rows=rows(runtime['files'])
+ if runtime_entry not in runtime_rows:raise ValueError('runtimeEntryNotRegistered')
  pattern=re.compile(r'(?i)[A-Z]:[\\/]Users[\\/]|BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY|gh[pousr]_[a-zA-Z0-9]{20,}');count=0
  for name in sorted(expected):
   text=read(name).decode('utf-8')
@@ -63,7 +78,7 @@ def verify(root,distribution_only=False):
     if re.match(r'\w+://',link) or link.startswith('#'):continue
     target=((root/name).parent/link.split('#')[0]).resolve()
     if not target.is_relative_to(root.resolve()) or not target.is_file():raise ValueError('brokenLink:'+name+':'+link)
- return dict(version=version,mode='distribution' if distribution_only else 'development',distributionFiles=len(distribution)+1,developmentFiles=len(development),rightsRows=len(rights_rows),payloadFiles=len(package['files']),pythonSyntaxFiles=count,privacyPatternHits=0,filesModified=False,compilerInvoked=False)
+ return dict(version=version,mode='distribution' if distribution_only else 'development',distributionFiles=len(distribution)+1,developmentFiles=len(development),rightsRows=len(rights_rows),payloadFiles=len(package['files']),runtimeFiles=len(runtime_rows),runtimeEntryVerified=True,runtimeClosureVerified=False,pythonSyntaxFiles=count,privacyPatternHits=0,filesModified=False,compilerInvoked=False)
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--distribution',action='store_true');args=parser.parse_args()
  print(json.dumps(verify(Path(__file__).absolute().parents[2],args.distribution),indent=2))
